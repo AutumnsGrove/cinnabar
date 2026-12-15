@@ -1,0 +1,2451 @@
+{
+  "sitting": "s-scrap-01",
+  "persona": "sprite-painter",
+  "brief": "Starter assets for the Rig sandbox: a dusk-lit salvage valley, worn industrial hardware, dust and rust.",
+  "brief_id": "starter-set",
+  "canvas": {
+    "width": 32,
+    "height": 32
+  },
+  "kind": "prop",
+  "ground": [
+    "ground"
+  ],
+  "steps": [
+    {
+      "calls": [
+        {
+          "tool": "read",
+          "args": {
+            "what": "brief"
+          }
+        },
+        {
+          "tool": "palette",
+          "args": {}
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 2,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 3,
+            "w": 3,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 3,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 3,
+            "w": 3,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 7,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 4,
+            "w": 2,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 4,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 4,
+            "w": 4,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 5,
+            "w": 4,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 5,
+            "w": 3,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 5,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 5,
+            "w": 4,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 5,
+            "w": 4,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 6,
+            "w": 2,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 6,
+            "w": 4,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 6,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 6,
+            "w": 5,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 6,
+            "w": 4,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 6,
+            "w": 4,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 7,
+            "y": 7,
+            "w": 5,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 7,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 7,
+            "w": 4,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 7,
+            "w": 2,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 8,
+            "w": 3,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 24,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 25,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 8,
+            "w": 2,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 8,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 9,
+            "w": 5,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 9,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 9,
+            "w": 15,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 9,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 10,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 10,
+            "w": 4,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 10,
+            "w": 3,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 10,
+            "w": 6,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 10,
+            "w": 10,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 10,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 11,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 11,
+            "w": 2,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 11,
+            "w": 4,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 11,
+            "w": 5,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 11,
+            "w": 5,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 23,
+            "y": 11,
+            "w": 5,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 11,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 12,
+            "w": 2,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 7,
+            "y": 12,
+            "w": 4,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 12,
+            "w": 3,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 12,
+            "w": 3,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 12,
+            "w": 3,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 23,
+            "y": 12,
+            "w": 5,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 12,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 7,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 13,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 13,
+            "w": 2,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 23,
+            "y": 13,
+            "w": 5,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 13,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 14,
+            "w": 4,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 14,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 14,
+            "w": 4,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 18,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 14,
+            "w": 2,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 14,
+            "w": 7,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 14,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 15,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 15,
+            "w": 4,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 15,
+            "w": 6,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 15,
+            "w": 2,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 23,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 24,
+            "y": 15,
+            "w": 4,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 15,
+            "w": 1,
+            "h": 1,
+            "c": "rust"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 16,
+            "w": 4,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 16,
+            "w": 6,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 15,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 16,
+            "w": 3,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 16,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 16,
+            "w": 7,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 17,
+            "w": 10,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 17,
+            "w": 2,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 17,
+            "w": 2,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 19,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "c": "oxide"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 17,
+            "w": 7,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 29,
+            "y": 17,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 18,
+            "w": 8,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 18,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 18,
+            "w": 3,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 18,
+            "w": 4,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 18,
+            "w": 3,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 29,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 30,
+            "y": 18,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 19,
+            "w": 4,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 19,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 19,
+            "w": 7,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 19,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 25,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 19,
+            "w": 4,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 30,
+            "y": 19,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 20,
+            "w": 4,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 20,
+            "w": 5,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 15,
+            "y": 20,
+            "w": 5,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 20,
+            "w": 5,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 20,
+            "w": 4,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 30,
+            "y": 20,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 21,
+            "w": 2,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 21,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 21,
+            "w": 5,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 21,
+            "w": 1,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 21,
+            "w": 5,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 21,
+            "w": 5,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 21,
+            "w": 4,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 21,
+            "w": 4,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 30,
+            "y": 21,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 22,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 22,
+            "w": 2,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 22,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 22,
+            "w": 6,
+            "h": 1,
+            "c": "steel-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 22,
+            "w": 5,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 22,
+            "w": 5,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 22,
+            "w": 4,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 22,
+            "w": 3,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 29,
+            "y": 22,
+            "w": 2,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 1,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 23,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 23,
+            "w": 6,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 23,
+            "w": 5,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 23,
+            "w": 5,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 23,
+            "w": 4,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 26,
+            "y": 23,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 29,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 30,
+            "y": 23,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 1,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "wood_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "copper"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 24,
+            "w": 5,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 24,
+            "w": 2,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 13,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 15,
+            "y": 24,
+            "w": 2,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 24,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "rust_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 21,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 24,
+            "w": 7,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 29,
+            "y": 24,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 1,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "rust-dark"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 25,
+            "w": 2,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 6,
+            "y": 25,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 9,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 25,
+            "w": 4,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "bone"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 15,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 16,
+            "y": 25,
+            "w": 12,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 28,
+            "y": 25,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 2,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 3,
+            "y": 26,
+            "w": 2,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 26,
+            "w": 2,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 7,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "metal_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 8,
+            "y": 26,
+            "w": 2,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 10,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "rust_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "rust_5"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 12,
+            "y": 26,
+            "w": 5,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 17,
+            "y": 26,
+            "w": 3,
+            "h": 1,
+            "c": "rust-lit"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 20,
+            "y": 26,
+            "w": 2,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 22,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "metal_6"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 23,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "metal_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 24,
+            "y": 26,
+            "w": 3,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 27,
+            "y": 26,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 4,
+            "y": 27,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 5,
+            "y": 27,
+            "w": 6,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 11,
+            "y": 27,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 14,
+            "y": 27,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 15,
+            "y": 27,
+            "w": 9,
+            "h": 1,
+            "c": "clay_4"
+          }
+        },
+        {
+          "tool": "rect",
+          "args": {
+            "x": 24,
+            "y": 27,
+            "w": 1,
+            "h": 1,
+            "c": "clay_3"
+          }
+        },
+        {
+          "tool": "note",
+          "args": {
+            "text": "v1 read like baked goods (round gear, curved edges); v2 makes the gear toothed, straightens the rust plate and swaps crumbs for rust chips, all checks pass"
+          }
+        },
+        {
+          "tool": "look",
+          "args": {}
+        },
+        {
+          "tool": "check",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "tool": "publish",
+          "args": {
+            "name": "scrap-01",
+            "ground": [
+              "ground"
+            ]
+          }
+        },
+        {
+          "tool": "done",
+          "args": {}
+        }
+      ]
+    }
+  ]
+}
