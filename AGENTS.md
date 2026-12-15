@@ -87,9 +87,21 @@ Scopes in this project's own vocabulary:
 | `deploy` | systemd, Compose, the homelab |
 | `spec` | documents that describe the above |
 | `plan` | milestones and order |
+| `skill` | harness-facing skills and the glue they use |
 
 Commits go **straight to `main`**. There is no branch or pull request while this is a solo loop with an agent — Rig's
 standing arrangement for sandbox work, and it applies here until Autumn says otherwise.
+
+**Driving the studio from a harness.** An LLM harness drives the studio through the skills in
+[`.agents/skills/`](.agents/skills/) (`.claude/skills` links to the same folder for Claude Code):
+
+- `ochre-sprite` — paint and publish one asset via a pixel-grid SVG and a scripted sitting.
+- `claude-painter` — hand the drawing to Claude Code's Opus with `claude -p`, then `--resume`.
+
+The SVG printer they use is [`tools/sprite_from_svg.py`](tools/sprite_from_svg.py). It is a medium's
+printer, not a tool that computes a result (rule 4): it refuses off-palette colours, fractional
+geometry and anything that is not an integer `<rect>`. The sitting it emits is scripted, so a
+manifest says `"model": "scripted"` until milestone 2's provider exists (K45).
 
 ## Boundaries
 

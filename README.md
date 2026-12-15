@@ -73,11 +73,31 @@ The homelab half is settled and written down before any code, which is the only 
 own bucket), [`STACK.md`](STACK.md) is the crate list, and [`docs/DEPLOY.md`](docs/DEPLOY.md) describes the shape it has to
 fit.
 
+## Driving it from an agent harness
+
+An LLM harness (pi, Claude Code, anything that can run shell commands and look at images) can drive
+the studio with the skills in [`.agents/skills/`](.agents/skills/) — `.claude/skills` links to the same
+folder so Claude Code finds them too:
+
+- **`ochre-sprite`** paints one asset through a **pixel-grid SVG** (integer `<rect>`s in palette hexes),
+  previews it at 1:1, and emits a scripted sitting so the log, replay, gate and `publish` are the real
+  ones.
+- **`claude-painter`** hands the drawing to Claude Code's Opus with `claude -p`, capturing the session
+  id so a revision is `--resume` and a variant is `--fork-session`.
+
+The SVG printer both skills use is [`tools/sprite_from_svg.py`](tools/sprite_from_svg.py) (standard
+library only): `validate`, `preview` (zoom and true-size frame PNGs) and `script` (an Ochre sitting).
+It refuses fractional coordinates, other elements and off-palette colours rather than snapping or
+cleaning. It is the bridge until milestone 2's provider exists, so the sitting it emits is still a
+scripted one and the manifest records `"model": "scripted"` (K45).
+
 ## The documents
 
 | File | What it is |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Read this first. The rules, the boundaries, and where to start |
+| [`.agents/skills/`](.agents/skills/) | Harness-facing skills: `ochre-sprite` and `claude-painter` |
+| [`tools/sprite_from_svg.py`](tools/sprite_from_svg.py) | Pixel-grid SVG → pixels, preview PNGs, or a scripted sitting |
 | [`RULES.md`](RULES.md) | The standing rules, inherited from Rig |
 | [`docs/SPEC.md`](docs/SPEC.md) | The harness: the loop, the log, undo, the steering queue, the gate |
 | [`docs/ROOMS.md`](docs/ROOMS.md) | The two rooms, their tools, and the placement bridge |
