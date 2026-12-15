@@ -102,8 +102,10 @@ python3 tools/sprite_from_svg.py script sittings/<sitting>/<name>.svg --size 32x
 ```
 
 Omit `--publish` for a dry run (the sitting paints, looks, checks and ends without writing an
-asset). `--note "..."` adds a journal note. Never reuse an asset id: a published name is taken for
-good and the canvas is fixed once published (K39). A revised asset is a new id.
+asset) — ideal while the gate can still fail without taking the asset name. `--note "..."` adds a
+journal note. For an actor, pass `--counterpart <asset-id>` to run C4 against an already-published
+actor (the other body must already be in `assets/`). Never reuse an asset id: a published name is
+taken for good and the canvas is fixed once published (K39). A revised asset is a new id.
 
 ## 4. Run it through Ochre
 

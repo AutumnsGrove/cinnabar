@@ -387,6 +387,8 @@ def cmd_script(args, palette, width, height):
         "ground": args.ground,
         "steps": steps,
     }
+    if args.counterpart:
+        script["counterpart"] = args.counterpart
     text = json.dumps(script, indent=2) + "\n"
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -428,6 +430,7 @@ def main():
     p.add_argument("--brief", default="", help="the brief, one line, as the manifest records it")
     p.add_argument("--persona", default="sprite-painter")
     p.add_argument("--publish", metavar="ASSET", help="publish under this asset name at the end of the sitting")
+    p.add_argument("--counterpart", metavar="ASSET", help="for an actor: the published asset it must read differently from (C4)")
     p.add_argument("--note", help="a journal note to include after the last rect")
     p.add_argument("--out", help="write the script here (default: stdout)")
 

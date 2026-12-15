@@ -143,7 +143,7 @@ class Cli(unittest.TestCase):
             "script", str(svg_path), "--size", "4x4",
             "--sitting", "s-t-01", "--kind", "prop", "--ground", "ground",
             "--brief-id", "b-01", "--brief", "a test prop", "--publish", "t-01",
-            "--out", str(out),
+            "--counterpart", "other-01", "--out", str(out),
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         script = json.loads(out.read_text())
@@ -152,6 +152,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(script["kind"], "prop")
         self.assertEqual(script["ground"], ["ground"])
         self.assertEqual(script["brief_id"], "b-01")
+        self.assertEqual(script["counterpart"], "other-01")
         step1 = [c for c in script["steps"][0]["calls"] if c["tool"] == "rect"]
         self.assertEqual(len(step1), 2)
         self.assertEqual(step1[1]["args"], {"x": 1, "y": 1, "w": 2, "h": 2, "c": "wood_6"})
@@ -165,6 +166,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         script = json.loads(result.stdout)
         self.assertEqual([c["tool"] for c in script["steps"][1]["calls"]], ["done"])
+        self.assertNotIn("counterpart", script)
 
 
 if __name__ == "__main__":
