@@ -1,7 +1,7 @@
 .PHONY: help check fmt lint test deny audit
 
 help:
-	@echo "make check   fmt --check, clippy -D warnings, test, deny (what CI runs)"
+	@echo "make check   fmt --check, clippy -D warnings, test, deny, tools (what CI runs)"
 	@echo "make fmt     rewrite the source with rustfmt"
 	@echo "make lint    clippy over every target, warnings are errors"
 	@echo "make test    every unit and integration test"
@@ -13,6 +13,7 @@ check:
 	$(MAKE) lint
 	$(MAKE) test
 	$(MAKE) deny
+	python3 tools/test_sprite_from_svg.py
 
 fmt:
 	cargo fmt

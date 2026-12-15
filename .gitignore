@@ -30,3 +30,7 @@ Thumbs.db
 # A session handoff is written for one reader and deleted after it is
 # read. Untracked on purpose.
 /HANDOFF.md
+
+# Python tooling caches
+__pycache__/
+*.pyc
