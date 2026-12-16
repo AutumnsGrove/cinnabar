@@ -16,7 +16,7 @@ use ochre::error::Result;
 use ochre::hash::sha256_hex;
 use ochre::log::{Body, Clock, LogWriter, read_events};
 use ochre::manifest::Manifest;
-use ochre::painter::{Observation, Painter, RawCall, Reply, Turn};
+use ochre::painter::{Observation, Painter, RawCall, Reply, Turn, Usage};
 use ochre::palette::Palette;
 use ochre::sitting::{self, Definition, Options};
 
@@ -38,7 +38,7 @@ impl Recorder {
 }
 
 impl Painter for Recorder {
-    fn step(&mut self, turn: &Turn<'_>) -> Option<Reply> {
+    fn step(&mut self, turn: &Turn<'_>) -> Result<Option<Reply>> {
         self.turns.push((
             turn.step,
             turn.prompt.to_string(),
@@ -46,7 +46,7 @@ impl Painter for Recorder {
         ));
         let reply = self.replies.get(self.next).cloned();
         self.next += 1;
-        reply
+        Ok(reply)
     }
 
     fn model(&self) -> String {
@@ -65,6 +65,7 @@ fn reply(calls: Vec<RawCall>) -> Reply {
     Reply {
         text: String::new(),
         calls,
+        usage: None,
     }
 }
 
@@ -323,4 +324,77 @@ fn a_scripted_sitting_still_replays_and_records_the_same_prompt_hash() {
     }
     assert_eq!(hashes[0].0, hashes[1].0, "two scripted runs differed");
     assert_eq!(hashes[0].1, hashes[1].1);
+}
+
+#[test]
+fn model_usage_is_logged_per_step_and_totalled_at_the_end() {
+    let dir = scratch("m2-usage");
+    let first = Reply {
+        text: String::new(),
+        calls: vec![call("note", json!({"text": "thinking"}))],
+        usage: Some(Usage {
+            model: "deepseek-v4.1-flash".into(),
+            prompt_tokens: 100,
+            completion_tokens: 20,
+            reasoning_tokens: Some(5),
+            cache_read_tokens: Some(40),
+            cache_write_tokens: None,
+            cost_usd: Some(0.0),
+            list_cost_usd: Some(0.001),
+            allowance_usd: Some(0.001),
+            estimated_usd: Some(0.0008),
+            billing_source: Some("go".into()),
+            estimated_by_api: Some(false),
+        }),
+    };
+    let second = Reply {
+        text: String::new(),
+        calls: vec![call("done", json!(null))],
+        usage: Some(Usage {
+            model: "deepseek-v4.1-flash".into(),
+            prompt_tokens: 50,
+            completion_tokens: 10,
+            cost_usd: Some(0.0),
+            list_cost_usd: None,
+            allowance_usd: Some(0.002),
+            estimated_usd: Some(0.0004),
+            ..Usage::default()
+        }),
+    };
+    let mut painter = Recorder::new(vec![first, second]);
+    let (finished, _, bodies) = run(&dir, &definition("sprite-painter"), &mut painter).unwrap();
+
+    let usage_events: Vec<&Usage> = bodies
+        .iter()
+        .filter_map(|b| match b {
+            Body::Usage { usage, .. } => Some(usage),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(usage_events.len(), 2);
+    assert_eq!(usage_events[0].list_cost_usd, Some(0.001));
+    assert_eq!(usage_events[1].allowance_usd, Some(0.002));
+
+    let cost = finished.cost.expect("the sitting totals its usage");
+    assert_eq!(cost.model, "deepseek-v4.1-flash");
+    assert_eq!(cost.prompt_tokens, 150);
+    assert_eq!(cost.completion_tokens, 30);
+    assert_eq!(cost.cost_usd, Some(0.0));
+    assert_eq!(cost.allowance_usd, Some(0.003));
+    assert_eq!(cost.list_cost_usd, Some(0.001));
+    assert!((cost.estimated_usd.unwrap() - 0.0012).abs() < 1e-12);
+    assert_eq!(cost.estimated_cost_usd(), Some(0.001));
+
+    let ended = bodies
+        .iter()
+        .find_map(|b| match b {
+            Body::SittingEnd { cost, .. } => Some(cost.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let ended = ended.expect("sitting.end carries the totals");
+    assert_eq!(ended.prompt_tokens, cost.prompt_tokens);
+    assert_eq!(ended.completion_tokens, cost.completion_tokens);
+    assert_eq!(ended.list_cost_usd, cost.list_cost_usd);
+    assert!((ended.estimated_usd.unwrap() - cost.estimated_usd.unwrap()).abs() < 1e-12);
 }

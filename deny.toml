@@ -16,6 +16,9 @@ allow = [
     "Zlib",
     "MPL-2.0",
     "Unicode-3.0",
+    # The CA root bundle data crate pulled in by rustls-platform-verifier (via reqwest):
+    # a permissive data licence, not code. Added 2026-12-16 with the provider (K48).
+    "CDLA-Permissive-2.0",
 ]
 
 [advisories]

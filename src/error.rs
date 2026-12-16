@@ -24,6 +24,8 @@ pub enum Error {
     Canvas(String),
     /// A log could not be read back, or replaying it did not reproduce what it recorded.
     Replay(String),
+    /// The model provider could not be reached or answered with something unusable.
+    Provider(String),
 }
 
 impl Error {
@@ -51,6 +53,7 @@ impl fmt::Display for Error {
             Error::Script(message) => write!(f, "script: {message}"),
             Error::Canvas(message) => write!(f, "canvas: {message}"),
             Error::Replay(message) => write!(f, "replay: {message}"),
+            Error::Provider(message) => write!(f, "provider: {message}"),
         }
     }
 }

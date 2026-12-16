@@ -18,6 +18,7 @@ pub mod painter;
 pub mod palette;
 pub mod persona;
 pub mod prompt;
+pub mod provider;
 pub mod render;
 pub mod replay;
 pub mod shapes;

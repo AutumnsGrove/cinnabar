@@ -12,8 +12,9 @@ use crate::layout::Layout;
 use crate::log::{self, Clock, LogWriter};
 use crate::painter::ScriptedPainter;
 use crate::palette::Palette;
+use crate::provider::{OpenCodeGo, load_key};
 use crate::replay;
-use crate::sitting::{self, Options, Script};
+use crate::sitting::{self, Definition, Options, Script};
 
 pub struct RunArgs {
     pub script: PathBuf,
@@ -54,13 +55,82 @@ pub fn run(args: &RunArgs) -> Result<bool> {
         write(path, &finished.canvas.to_json()?, "canvas")?;
     }
 
-    println!("sitting: {}", script.definition.sitting);
+    print_finished(&script.definition.sitting, &finished);
+    Ok(finished.passed)
+}
+
+/// A sitting painted by a model through OpenCode Go. The sitting's definition is the same JSON
+/// as a script's, minus the `steps`; the model supplies the steps.
+pub struct PaintArgs {
+    pub sitting: PathBuf,
+    pub palette: PathBuf,
+    pub personas: PathBuf,
+    pub log: PathBuf,
+    pub canvas_out: Option<PathBuf>,
+    pub out: Option<PathBuf>,
+    pub assets: Option<PathBuf>,
+    pub model: String,
+    pub base_url: String,
+    /// The env file holding OPENCODE_GO_API_KEY. `None` means the process environment, then
+    /// `~/Ochre/.env`.
+    pub env_file: Option<PathBuf>,
+}
+
+/// Run a sitting with the real model provider. Returns whether it passed the gate.
+pub fn paint(args: &PaintArgs) -> Result<bool> {
+    let definition: Definition =
+        serde_json::from_str(&read(&args.sitting, "sitting")?).map_err(|e| {
+            Error::json(
+                format!("sitting definition {} is not valid", args.sitting.display()),
+                e,
+            )
+        })?;
+    let palette = Palette::load(&args.palette)?;
+    let key = load_key(args.env_file.as_deref())?;
+    let mut painter = OpenCodeGo::new(&args.model, &args.base_url, key)?;
+    let mut log = LogWriter::create(&args.log, Clock::System)?;
+    let finished = sitting::run(
+        &definition,
+        &mut painter,
+        &palette,
+        &mut log,
+        &Options {
+            out_dir: args.out.clone(),
+            assets_dir: args.assets.clone(),
+            personas_dir: Some(args.personas.clone()),
+        },
+    )?;
+
+    if let Some(path) = &args.canvas_out {
+        write(path, &finished.canvas.to_json()?, "canvas")?;
+    }
+
+    print_finished(&definition.sitting, &finished);
+    Ok(finished.passed)
+}
+
+fn print_finished(sitting: &str, finished: &sitting::Finished) {
+    println!("sitting: {sitting}");
     println!("ended: {}", finished.reason);
     println!("steps: {}", finished.steps);
     println!("canvas_hash: {}", finished.canvas.hash());
+    if let Some(cost) = &finished.cost {
+        println!("model: {}", cost.model);
+        println!("prompt_tokens: {}", cost.prompt_tokens);
+        println!("completion_tokens: {}", cost.completion_tokens);
+        for (name, value) in [
+            ("cost_usd", cost.cost_usd),
+            ("allowance_usd", cost.allowance_usd),
+            ("list_cost_usd", cost.list_cost_usd),
+            ("estimated_cost_usd", cost.estimated_cost_usd()),
+        ] {
+            if let Some(value) = value {
+                println!("{name}: {value:.6}");
+            }
+        }
+    }
     print_results(&finished.results);
     println!("passed: {}", finished.passed);
-    Ok(finished.passed)
 }
 
 pub struct ReplayArgs {

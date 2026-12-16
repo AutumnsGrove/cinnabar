@@ -21,7 +21,7 @@ use crate::layout::Layout;
 use crate::log::{Body, CanvasSpec, LogWriter, PaletteRef};
 use crate::manifest::Manifest;
 use crate::observe;
-use crate::painter::{Observation, Painter, RawCall, ScriptStep, Turn};
+use crate::painter::{CostTotals, Observation, Painter, RawCall, ScriptStep, Turn};
 use crate::palette::Palette;
 use crate::persona::{self, Persona};
 use crate::prompt::{self, HistoryStep, PromptInput};
@@ -139,6 +139,8 @@ pub struct Finished {
     pub reason: &'static str,
     pub steps: u32,
     pub results: Vec<CheckResult>,
+    /// What the sitting's model steps cost, when the painter reported usage.
+    pub cost: Option<CostTotals>,
 }
 
 /// The steering queue: FIFO, drained and never peeked (spec § The steering queue).
@@ -341,6 +343,7 @@ pub fn run<W: Write>(
         counterpart: definition.counterpart.clone(),
         ground: definition.ground.clone(),
         layout: layout.map(Layout::hash),
+        model: sitting.model.clone(),
         reproduces: REPRODUCES.to_string(),
     })?;
 
@@ -354,6 +357,8 @@ pub fn run<W: Write>(
     let mut history: Vec<HistoryStep> = Vec::new();
     // What the previous step's calls returned, handed to the painter with its next turn.
     let mut observations: Vec<Observation> = Vec::new();
+    // What the model steps have cost so far; `None` until a painter reports usage.
+    let mut totals: Option<CostTotals> = None;
 
     // `loop` is an expression: the value of the `break` is how the sitting ended.
     let reason = loop {
@@ -408,9 +413,19 @@ pub fn run<W: Write>(
             prompt: &prompt,
             observations: &observations,
         };
-        let Some(reply) = painter.step(&turn) else {
+        let Some(reply) = painter.step(&turn)? else {
             break "painter_exhausted";
         };
+
+        // The reply's usage is evidence and money: log it and add it to the sitting's totals
+        // before anything the painter asked for is done.
+        if let Some(usage) = &reply.usage {
+            sitting.log.append(Body::Usage {
+                step,
+                usage: usage.clone(),
+            })?;
+            totals.get_or_insert_with(CostTotals::default).add(usage);
+        }
 
         // The next step starts with a fresh slate of results; the previous ones live on in
         // `history` inside the prompt.
@@ -475,6 +490,7 @@ pub fn run<W: Write>(
         reason: reason.to_string(),
         steps: step,
         failures: gate::failures(&results),
+        cost: totals.clone(),
     })?;
 
     Ok(Finished {
@@ -483,6 +499,7 @@ pub fn run<W: Write>(
         reason,
         steps: step,
         results,
+        cost: totals,
     })
 }
 

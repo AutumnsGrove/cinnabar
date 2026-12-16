@@ -99,11 +99,17 @@ invisible; it shows up when a struct holds a reference. If a lifetime fight star
 `Copy` means "cheap to duplicate" (integers, bools, small structs). `Clone` is an explicit `.clone()`. A colour index is
 `Copy`; a canvas is not.
 
-### `async`/`await`, and the runtime we do not have yet
+### `async`/`await`, and the runtime
 
 `async fn` returns a *future*: a value describing work, which does nothing until something polls it. That something is a
-runtime, and ours will be tokio, arriving at milestone 2 with `reqwest`. Milestones 0 and 1 are synchronous on purpose;
-the first time you see `.await` it should be next to a network call, where it earns its keep.
+runtime, and ours is tokio, which arrived at milestone 2 with `reqwest`. Milestones 0 and 1 are synchronous on purpose;
+the first `.await` is `OpenCodeGo::post`, next to the network call where it earns its keep.
+
+The `Painter` trait is still synchronous. `OpenCodeGo` owns one small tokio runtime and does
+`self.runtime.block_on(self.post(...))` inside `step`. That is the bridge between a sync trait and an async client:
+`block_on` parks the calling thread until the future finishes. It works because nobody else needs the loop to be
+async yet; at milestone 3 the web surface can share a runtime, and the provider can take a handle instead of owning
+one.
 
 ### `unsafe`
 

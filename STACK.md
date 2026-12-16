@@ -15,23 +15,25 @@ than an accident. A crate is not in `Cargo.toml` until the milestone that needs 
 | `sha2` | 0 | MIT OR Apache-2.0 | Canvas hashes, brief and persona hashes — the evidence in milestone 0's acceptance |
 | `clap` | 0 | MIT OR Apache-2.0 | `run`, `replay`, `gate`, `snapshot`, `doctor`, `serve`. A subcommand per verb is what makes the deploy checklist checkable |
 | `png` | 1 | MIT OR Apache-2.0 | Writing an asset and a preview. Not `image`: it is a decoder zoo with a C option, and this project needs one integer-pixel encoder |
-| `tokio` | 2 | MIT | Async runtime for the HTTP surface and the model call. It arrives with `reqwest`, not with the web surface: an async client needs a runtime to run on. Milestones 0–1 stay synchronous, so nothing links it until there is network code to justify it |
+| `tokio` | 2 | MIT | Async runtime for the HTTP surface and the model call. It arrives with `reqwest`, not with the web surface: an async client needs a runtime to run on. Milestones 0–1 stay synchronous, so nothing links it until there is network code to justify it. As landed: `rt-multi-thread` + `time`, one runtime owned by the provider, and the sync `Painter::step` blocks on it |
 | `axum` | 3 | MIT | `net/http`-equivalent routing for `/healthz`, the log tail and the note box. Small, and the house shape already includes it |
 | `tracing`, `tracing-subscriber` | 2 | MIT | Structured process logs. **Not** the sitting log — that is JSONL on disk and survives the process, which is the whole point of `RULES.md` rule 2 |
 | `rust-embed` | 3 | MIT | The SvelteKit build inside the binary, so the container is one process and the image is one file |
 | `rusqlite` (`bundled`) | 3 | MIT | Journals and the queue. `bundled` compiles SQLite's C source into the binary, so the image needs no system SQLite and no C library at run time. Settled 2026-12-07 over `sqlx`: one writer and a reader pool is the rule, and the boring binding that makes it obvious beats compile-time-checked queries |
-| `reqwest` (`rustls-tls`, no default features) | 2 | MIT OR Apache-2.0 | The model call. `rustls`, never OpenSSL — an OpenSSL build is a libc and a certificate store in the image. Settled 2026-12-07 over `ureq`: streaming responses, connection reuse across the steps of one sitting, and one runtime shared with the milestone 3 surface are worth more than the smaller dependency |
-| `rustls` | 2 | Apache-2.0 OR ISC OR MIT | Comes with the above; listed because "never OpenSSL" is a rule and this is the crate that makes it true |
+| `reqwest` (no default features, `rustls` + `json`) | 2 | MIT OR Apache-2.0 | The model call. `rustls`, never OpenSSL — an OpenSSL build is a libc and a certificate store in the image. Settled 2026-12-07 over `ureq`: streaming responses, connection reuse across the steps of one sitting, and one runtime shared with the milestone 3 surface are worth more than the smaller dependency. reqwest 0.13 renamed the old `rustls-tls` feature to `rustls`, which brings in `aws-lc-rs` |
+| `rustls` | 2 | Apache-2.0 OR ISC OR MIT | Comes with the above; listed because "never OpenSSL" is a rule and this is the crate that makes it true. Landed as rustls 0.23.49 via reqwest's `rustls` feature (with `aws-lc-rs`) |
 
 ## Landed
 
 | Crate | Version | Date | Note |
 |---|---|---|---|
-| `serde` (`derive`) | 1.0.229 | 2026-12-08 | Milestone 0 |
+| `serde` (`derive`) | 1.0.229, now 1.0.230 | 2026-12-08 | Milestone 0; bumped 2026-12-16 because 1.0.229 was yanked |
 | `serde_json` | 1.0.157 | 2026-12-08 | Milestone 0 |
 | `sha2` | 0.11.3 | 2026-12-08 | Milestone 0. The 0.11 digest is an `Array`, not the old `GenericArray`; hex is written by hand in `hash.rs` rather than relying on a formatting impl |
 | `clap` (`derive`) | 4.6.10 | 2026-12-08 | Milestone 0 |
 | `png` | 0.18.1 | 2026-12-08 | Milestone 1. Writes the two pictures `look` returns. Its API was read from the unpacked crate source, because Context7 indexes only the `image` crate, which this file declines. `Writer::finish` is used rather than a drop, since a dropped `Writer` swallows a failed final write. MIT OR Apache-2.0, pulls in `simd-adler32` and `zlib-rs` and no C |
+| `reqwest` | 0.13.5 | 2026-12-16 | Milestone 2, the provider. `default-features = false`, features `rustls` and `json`; `rustls` not OpenSSL. Pulls `rustls` 0.23.49, `aws-lc-rs` and `aws-lc-sys` (C/assembly, built by `cc`), `hyper`, `quinn` and friends. MIT OR Apache-2.0 |
+| `tokio` | 1.54.2 | 2026-12-16 | Milestone 2, with `reqwest`: features `rt-multi-thread` and `time`. One multi-thread runtime owned by `OpenCodeGo`, `block_on` inside the sync `Painter::step` |
 
 ## Development only
 
@@ -63,6 +65,6 @@ than an accident. A crate is not in `Cargo.toml` until the milestone that needs 
 
 ## Licence policy
 
-Permissive only — MIT, Apache-2.0, BSD-2/3, ISC, Zlib, MPL-2.0 — enforced by `cargo deny`. A copyleft dependency is a
+Permissive only — MIT, Apache-2.0, BSD-2/3, ISC, Zlib, MPL-2.0, Unicode-3.0, and CDLA-Permissive-2.0 for the CA root bundle data crate `webpki-root-certs` — enforced by `cargo deny`. A copyleft dependency is a
 written decision in [`DECISIONS.md`](docs/DECISIONS.md), not a line in a lockfile: the homelab already has one AGPL
 service (Ivy) as a deliberate exception, and this project does not get a second by accident.

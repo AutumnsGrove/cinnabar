@@ -15,6 +15,7 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::gate::CheckResult;
+use crate::painter::{CostTotals, Usage};
 use crate::sitting::Config;
 
 /// Where the log's timestamps come from.
@@ -93,6 +94,10 @@ pub enum Body {
         /// Hash of the layout (doors and walkable mask) the sitting was held to, if it had one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         layout: Option<String>,
+        /// Who painted it: `scripted` or the model id. Absent in logs from before milestone 2's
+        /// provider half.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        model: String,
         /// K23, stated in the artefact rather than implied by it.
         reproduces: String,
     },
@@ -141,6 +146,14 @@ pub enum Body {
     /// A model that said something and called nothing is evidence about the prompt (spec).
     #[serde(rename = "empty_step")]
     EmptyStep { step: u32, text: String },
+    /// One model response's token counts and cost, as the provider reported it (K48). Scripted
+    /// sittings have none.
+    #[serde(rename = "usage")]
+    Usage {
+        step: u32,
+        #[serde(flatten)]
+        usage: Usage,
+    },
     #[serde(rename = "check")]
     Check {
         step: u32,
@@ -171,6 +184,9 @@ pub enum Body {
         reason: String,
         steps: u32,
         failures: Vec<String>,
+        /// Totals across the sitting's model steps, absent for scripted sittings.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cost: Option<CostTotals>,
     },
 }
 

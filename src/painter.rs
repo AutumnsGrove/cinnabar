@@ -4,8 +4,10 @@
 //! point of the milestone: with no model in it, a wrong canvas is the harness's fault and nobody
 //! else's. A model provider arrives in milestone 2 by implementing the same trait.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::error::Result;
 
 /// A tool call as the painter wrote it: a name and untyped arguments. Understanding it is the
 /// harness's job (`tools::parse`), not the painter's.
@@ -37,6 +39,90 @@ pub struct Turn<'a> {
     pub observations: &'a [Observation],
 }
 
+/// What one model request cost and used. Every field the provider reports is kept, plus our own
+/// estimate from the published rate card where the provider reports tokens but no list cost, so
+/// a sitting's cost is a recorded number and not a guess afterwards (K48).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Usage {
+    pub model: String,
+    #[serde(default)]
+    pub prompt_tokens: u64,
+    #[serde(default)]
+    pub completion_tokens: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning_tokens: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cache_read_tokens: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cache_write_tokens: Option<u64>,
+    /// US dollars the API says it charged (`usage.cost`). On a Go subscription this is 0 while
+    /// the request is inside the plan's allowance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost_usd: Option<f64>,
+    /// US dollars at the model's list prices, from `usage.opencode.list_cost`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_cost_usd: Option<f64>,
+    /// US dollars of the Go plan's monthly allowance this request counted
+    /// (`usage.opencode.allowance`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowance_usd: Option<f64>,
+    /// Our own estimate from the token counts and the published rate card, so there is a number
+    /// even if the provider omits its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_usd: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub billing_source: Option<String>,
+    /// `usage.opencode.estimated`: true when OpenCode says its cost is an estimate.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_by_api: Option<bool>,
+}
+
+/// The totals a sitting accumulated over its steps.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct CostTotals {
+    pub model: String,
+    pub prompt_tokens: u64,
+    pub completion_tokens: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost_usd: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_cost_usd: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allowance_usd: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_usd: Option<f64>,
+}
+
+impl CostTotals {
+    /// Add one step's usage, summing the optional money fields only if they were reported.
+    pub fn add(&mut self, usage: &Usage) {
+        if self.model.is_empty() {
+            self.model = usage.model.clone();
+        }
+        self.prompt_tokens += usage.prompt_tokens;
+        self.completion_tokens += usage.completion_tokens;
+        fn add_money(total: &mut Option<f64>, value: Option<f64>) {
+            if let Some(value) = value {
+                *total = Some(total.unwrap_or(0.0) + value);
+            }
+        }
+        add_money(&mut self.cost_usd, usage.cost_usd);
+        add_money(&mut self.list_cost_usd, usage.list_cost_usd);
+        add_money(&mut self.allowance_usd, usage.allowance_usd);
+        add_money(&mut self.estimated_usd, usage.estimated_usd);
+    }
+
+    /// The best per-sitting cost estimate: the provider's list cost when it gave one, our own
+    /// estimate otherwise, and `None` if no step reported tokens or money at all.
+    pub fn estimated_cost_usd(&self) -> Option<f64> {
+        match (self.list_cost_usd, self.estimated_usd) {
+            (Some(list), _) => Some(list),
+            (None, Some(est)) => Some(est),
+            (None, None) => None,
+        }
+    }
+}
+
 /// What a painter returned for one step.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Reply {
@@ -45,11 +131,16 @@ pub struct Reply {
     pub text: String,
     #[serde(default)]
     pub calls: Vec<RawCall>,
+    /// What this step cost, when the painter is a model that reports it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub usage: Option<Usage>,
 }
 
 pub trait Painter {
-    /// Produce the next step's reply, or `None` if this painter has nothing more to say.
-    fn step(&mut self, turn: &Turn<'_>) -> Option<Reply>;
+    /// Produce the next step's reply, or `None` if this painter has nothing more to say. A
+    /// provider that cannot be reached returns an error: the sitting stops, and the log is left
+    /// without `sitting.end` rather than quietly claiming it ended normally.
+    fn step(&mut self, turn: &Turn<'_>) -> Result<Option<Reply>>;
 
     /// Who or what is painting, for the manifest. A model reports its model id.
     fn model(&self) -> String {
@@ -88,8 +179,8 @@ impl ScriptedPainter {
 }
 
 impl Painter for ScriptedPainter {
-    fn step(&mut self, turn: &Turn<'_>) -> Option<Reply> {
-        self.at(turn.step).map(|s| s.reply.clone())
+    fn step(&mut self, turn: &Turn<'_>) -> Result<Option<Reply>> {
+        Ok(self.at(turn.step).map(|s| s.reply.clone()))
     }
 
     fn arrivals(&mut self, step: u32) -> Vec<String> {
@@ -127,8 +218,40 @@ mod tests {
     #[test]
     fn the_painter_runs_out() {
         let mut painter = ScriptedPainter::new(vec![ScriptStep::default()]);
-        assert!(painter.step(&turn(1)).is_some());
-        assert!(painter.step(&turn(2)).is_none());
-        assert!(painter.step(&turn(0)).is_none());
+        assert!(painter.step(&turn(1)).unwrap().is_some());
+        assert!(painter.step(&turn(2)).unwrap().is_none());
+        assert!(painter.step(&turn(0)).unwrap().is_none());
+    }
+    #[test]
+    fn cost_totals_sum_only_reported_money_and_prefer_the_api_list_cost() {
+        let mut totals = CostTotals::default();
+        totals.add(&Usage {
+            model: "m".into(),
+            prompt_tokens: 100,
+            completion_tokens: 20,
+            cache_read_tokens: Some(50),
+            cost_usd: Some(0.0),
+            list_cost_usd: None,
+            allowance_usd: Some(0.001),
+            estimated_usd: Some(0.002),
+            billing_source: Some("go".into()),
+            ..Usage::default()
+        });
+        totals.add(&Usage {
+            model: "m".into(),
+            prompt_tokens: 10,
+            completion_tokens: 5,
+            cost_usd: Some(0.0),
+            list_cost_usd: Some(0.003),
+            allowance_usd: Some(0.003),
+            estimated_usd: Some(0.004),
+            ..Usage::default()
+        });
+        assert_eq!(totals.prompt_tokens, 110);
+        assert_eq!(totals.completion_tokens, 25);
+        assert_eq!(totals.cost_usd, Some(0.0));
+        assert_eq!(totals.allowance_usd, Some(0.004));
+        assert_eq!(totals.estimated_cost_usd(), Some(0.003));
+        assert_eq!(CostTotals::default().estimated_cost_usd(), None);
     }
 }
