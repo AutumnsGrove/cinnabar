@@ -31,6 +31,19 @@ pub const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
 /// hangs on the network faster than the watchdog should fail itself with a sentence.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(300);
 
+/// How many times a request is retried after a gateway/rate-limit error, with a doubling wait.
+const REQUEST_RETRIES: u32 = 4;
+
+/// Gateway states that mean "try again shortly" rather than "this request is wrong". They are
+/// returned before the model runs, so a retry does not spend tokens twice.
+fn retryable_status(status: u16) -> bool {
+    matches!(status, 429 | 500 | 502 | 503 | 504)
+}
+
+fn retry_delay(attempt: u32) -> Duration {
+    Duration::from_secs(2u64.pow(attempt.min(4)))
+}
+
 /// Where the key lives when it is not already in the process environment.
 pub fn default_env_file() -> Option<PathBuf> {
     std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Ochre").join(".env"))
@@ -208,32 +221,52 @@ impl OpenCodeGo {
 
     async fn post(&self, body: &Value) -> Result<Reply> {
         let url = self.endpoint();
-        let response = self
-            .client
-            .post(&url)
-            .bearer_auth(&self.key)
-            .header("x-opencode-session", &self.session)
-            .json(body)
-            .send()
-            .await
-            .map_err(|e| {
-                Error::Provider(format!("request to {url} failed: {}", error_chain(&e)))
+        let mut attempt = 0;
+        loop {
+            attempt += 1;
+            let response = self
+                .client
+                .post(&url)
+                .bearer_auth(&self.key)
+                .header("x-opencode-session", &self.session)
+                .json(body)
+                .send()
+                .await;
+            let response = match response {
+                Ok(response) => response,
+                Err(e) if e.is_connect() && attempt <= REQUEST_RETRIES => {
+                    // Never reached the server, so retrying cannot double-bill.
+                    tokio::time::sleep(retry_delay(attempt)).await;
+                    continue;
+                }
+                Err(e) => {
+                    return Err(Error::Provider(format!(
+                        "request to {url} failed: {}",
+                        error_chain(&e)
+                    )));
+                }
+            };
+            let status = response.status();
+            let text = response.text().await.map_err(|e| {
+                Error::Provider(format!("could not read the reply from {url}: {e}"))
             })?;
-        let status = response.status();
-        let text = response
-            .text()
-            .await
-            .map_err(|e| Error::Provider(format!("could not read the reply from {url}: {e}")))?;
-        if !status.is_success() {
-            let snippet: String = text.chars().take(500).collect();
-            return Err(Error::Provider(format!(
-                "{url} returned {status}: {snippet}"
-            )));
+            if !status.is_success() {
+                // Go's gateway answers 503 when its admission is having a moment. Those, and
+                // rate limits, are before the model runs, so a short backoff costs no tokens.
+                if retryable_status(status.as_u16()) && attempt <= REQUEST_RETRIES {
+                    tokio::time::sleep(retry_delay(attempt)).await;
+                    continue;
+                }
+                let snippet: String = text.chars().take(500).collect();
+                return Err(Error::Provider(format!(
+                    "{url} returned {status}: {snippet}"
+                )));
+            }
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs());
+            return parse_response(&text, &self.model, now);
         }
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs());
-        parse_response(&text, &self.model, now)
     }
 }
 
@@ -693,5 +726,17 @@ mod tests {
             lower.starts_with("post /inference/go/openai/v1/chat/completions"),
             "unexpected path: {headers}"
         );
+    }
+    #[test]
+    fn gateway_errors_are_retried_and_client_errors_are_not() {
+        for status in [429, 500, 502, 503, 504] {
+            assert!(retryable_status(status), "{status}");
+        }
+        for status in [400, 401, 403, 404, 422] {
+            assert!(!retryable_status(status), "{status}");
+        }
+        assert_eq!(retry_delay(1), Duration::from_secs(2));
+        assert_eq!(retry_delay(2), Duration::from_secs(4));
+        assert_eq!(retry_delay(9), Duration::from_secs(16));
     }
 }

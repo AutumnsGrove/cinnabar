@@ -114,7 +114,13 @@ pub fn build(input: &PromptInput<'_>) -> String {
 
     let _ = writeln!(out, "\n## gate rules");
     let _ = writeln!(out, "{}", input.gate_rules.trim_end());
-    let _ = writeln!(out, "step: {} of {}", input.step, input.max_steps);
+    let _ = writeln!(
+        out,
+        "step: {} of {} ({} steps left)",
+        input.step,
+        input.max_steps,
+        input.max_steps.saturating_sub(input.step)
+    );
     match input.last_check {
         None => {
             let _ = writeln!(out, "last run: not run yet");

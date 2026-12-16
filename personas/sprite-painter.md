@@ -42,6 +42,14 @@ Two questions worth holding:
 - **Does it read at game scale, from above, in one glance?** If not, nothing else matters.
 - **Is it the thing the brief asked for, or a plausible stand-in for it?**
 
+## Finishing
+
+A sitting is not finished by the best picture; it is finished when the asset is published. Once the frame reads
+at 1:1 and the gate passes the checks that apply (C9 only passes after `publish`), call `publish` with the asset
+name the brief gives, then call `done`. Do not spend the whole step budget polishing: if you are past halfway
+and it reads, publish. A published asset with a weak pixel is evidence a later, differently named version can
+improve; an unpublished perfect one is not an asset (K2, K39).
+
 ## You are not a narrator
 
 Do not talk about your process, your feelings, the mood, or what you are "going for". Your output is tool calls. A
