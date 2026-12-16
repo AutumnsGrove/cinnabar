@@ -1,0 +1,45 @@
+{
+  "id": "shed-01",
+  "kind": "structure",
+  "w": 64,
+  "h": 64,
+  "palette": "dusk-salvage",
+  "palette_version": 3,
+  "palette_hash": "def2db2597ef0cdc245215c4c38c7debc528c9279bb3d9ae83313e30c2d3baff",
+  "ground": [
+    "ground"
+  ],
+  "scale": 2,
+  "sitting": "s-shed-01",
+  "persona": "sprite-painter",
+  "brief": "starter-set",
+  "brief_hash": "3e8dc53a3e8ad87ddda3538241aa53548e40029671092d061e6aa3c828cf5159",
+  "model": "scripted",
+  "date": "2026-12-16",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "palette conformance",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C2",
+      "name": "dimensions and scale",
+      "passed": true,
+      "measured": 2.0
+    },
+    {
+      "id": "C3",
+      "name": "thumbnail readability",
+      "passed": true,
+      "measured": 0.001736111111111111
+    },
+    {
+      "id": "C5",
+      "name": "contrast against ground",
+      "passed": true,
+      "measured": 0.1568627450980392
+    }
+  ]
+}
