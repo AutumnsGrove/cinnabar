@@ -1,0 +1,51 @@
+{
+  "id": "amanda-03",
+  "kind": "actor",
+  "w": 16,
+  "h": 24,
+  "palette": "dusk-salvage",
+  "palette_version": 3,
+  "palette_hash": "def2db2597ef0cdc245215c4c38c7debc528c9279bb3d9ae83313e30c2d3baff",
+  "ground": [
+    "ground"
+  ],
+  "scale": 7,
+  "sitting": "s-amanda-03",
+  "persona": "sprite-painter",
+  "brief": "amanda-craft",
+  "brief_hash": "90896db7547454c432dee578ee3d6ae9289196a225737902ceeabdc5683ddc4b",
+  "model": "scripted",
+  "date": "2026-12-16",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "palette conformance",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C2",
+      "name": "dimensions and scale",
+      "passed": true,
+      "measured": 7.0
+    },
+    {
+      "id": "C3",
+      "name": "thumbnail readability",
+      "passed": true,
+      "measured": 0.030612244897959183
+    },
+    {
+      "id": "C4",
+      "name": "two-body distinctness",
+      "passed": true,
+      "measured": 0.7941176470588236
+    },
+    {
+      "id": "C5",
+      "name": "contrast against ground",
+      "passed": true,
+      "measured": 0.08627450980392157
+    }
+  ]
+}
