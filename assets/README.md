@@ -17,8 +17,9 @@ look in this folder, and a missing manifest is a gate failure (C9).
 
 Written by `publish`, checked by the gate, and never hand-edited. This is `assets/crate-01/manifest.json`, with the
 checks list shortened; the real one has every check that applies. `scale` is the largest whole-number magnification at
-which the asset still fits one 320×180 screen. `persona_hash` is not written yet: it arrives when personas are read
-from their files at milestone 2 ([`DECISIONS.md`](../docs/DECISIONS.md) K41).
+which the asset still fits one 320×180 screen. `persona_hash` is the SHA-256 of the persona file's text
+([`DECISIONS.md`](../docs/DECISIONS.md) K47); manifests published before milestone 2 do not have it, and the field is
+accepted as absent when they are read.
 
 ```json
 {
@@ -35,6 +36,7 @@ from their files at milestone 2 ([`DECISIONS.md`](../docs/DECISIONS.md) K41).
   "scale": 11,
   "sitting": "m1-crate-01",
   "persona": "sprite-painter",
+  "persona_hash": "<sha256 of personas/sprite-painter.md at publishing time>",
   "brief": "m1-crate",
   "brief_hash": "3ba3dd8229a06916e6797d460797f5202cfd751d896fee9c01f50f212c158fb0",
   "model": "scripted",

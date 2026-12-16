@@ -141,6 +141,8 @@ passing gate was never treated as the verdict.
 
 **Do not** tune the persona before there is an asset to tune it against.
 
+**Status, 2026-12-16 — model-free half built, provider not.** The painter now gets the real prompt: persona text (read from `personas/<name>.md` and hashed into the log and the manifest), brief, palette, gate rules and last results, the tool surface as JSON Schema, the last 5 steps and their returned observations, and the drained notes. Every tool returns its observation to the painter, not only to the log (`Turn.observations`). Tested with `ScriptedPainter` and a recording painter in `tests/milestone2.rs`; no key, network or money. **Still open:** the provider itself (DeepSeek v4.1 flash over opencode go, or a Claude baseline first), the credential in `~/Ochre/.env` (O8), and cost per sitting. K47.
+
 ---
 
 ## 3. The steering surface

@@ -1,7 +1,7 @@
 # Personas
 
-The two artist prefixes. A persona is the system prompt for a sitting, and it is versioned and hashed into the log,
-because changing one changes the art and the difference should be attributable.
+The two artist prefixes. A persona is the system prompt for a sitting, read from its file at the start, and it is hashed into the log and the
+manifest (K47), because changing one changes the art and the difference should be attributable.
 
 | File | Room | Used by |
 |---|---|---|

@@ -56,8 +56,11 @@ and no model, and the sprite room has its tools: painting, `look`, `probe`, `che
 **Twelve assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
 [scripts](scripts), and ten more — Amanda (three passes), Seth (two), a hatch, drum, scrap heap, field pump and a
 shed — painted as pixel-grid SVGs by Claude models driven through the harness skills and published through scripted
-sittings (K45–K46). There is **still no model inside Ochre's own loop, no web page and no deployment yet**: the next
-step is milestone 2, in [`docs/PLAN.md`](docs/PLAN.md), which adds one model and one asset. Animation is not solved;
+sittings (K45–K46). Milestone 2's model-free half is built (K47): the painter now gets the real prompt — persona text
+from `personas/<name>.md` (hashed into the log and manifest), brief, palette, gate rules, tool schemas, the last few
+steps — and every tool returns its observation to the painter, not only to the log. There is **still no model inside
+Ochre's own loop, no web page and no deployment yet**: the next step is the provider half of milestone 2, in
+[`docs/PLAN.md`](docs/PLAN.md), which adds one model and one asset. Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).
 
@@ -65,7 +68,7 @@ the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and t
 cargo build
 # a scratch library, because crate-01 is already published in assets/ and a name is taken for good
 ochre run --script scripts/crate-01.json --palette palettes/dusk-salvage.json \
-  --log data/crate.jsonl --assets /tmp/ochre-assets
+  --log data/crate.jsonl --assets /tmp/ochre-assets   # --personas personas is the default
 ochre replay --log data/crate.jsonl --palette palettes/dusk-salvage.json
 ochre gate --canvas canvas.json --palette palettes/dusk-salvage.json
 cargo test

@@ -176,7 +176,7 @@ Append-only JSON Lines. One event per line. Written before the effect is acknowl
 
 `t` is integer unix seconds (K34). A `stamp` op carries `source`, the hash of the published asset it copied from, and
 replay re-reads that asset and refuses a mismatch (K42). A `look` lists the pictures it wrote, named for its own `seq`.
-A `publish` records which checks the asset failed when it was written (K39). A `step` event opens every step and records what the painter was shown by hash
+A `publish` records which checks the asset failed when it was written (K39). `sitting.start` carries `persona_hash`, the SHA-256 of the persona file's text, and the manifest repeats it (K47). A `step` event opens every step and records what the painter was shown by hash
 (`prompt_hash`) and which notes it was given. `sitting.end.reason` is `done`, `max_steps` or `painter_exhausted`. Each
 `op` carries `digest`, the canvas hash right after it, and replay checks it (K36).
 
