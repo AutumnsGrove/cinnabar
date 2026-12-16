@@ -51,9 +51,15 @@ sits beside the other assets, and that can be used in the game without being fix
 
 **Milestones 0 and 1 are built.** The loop, the log, replay, one small undo and the gate run with a scripted painter
 and no model, and the sprite room has its tools: painting, `look`, `probe`, `check`, `note`, `read`, `stamp` and
-`publish`. Two assets exist, a [crate](assets/crate-01) and a [cart](assets/cart-01), painted by hand-written
-[scripts](scripts) and passing the gate. There is **no model, no web page and no deployment yet**: the next step is
-milestone 2, in [`docs/PLAN.md`](docs/PLAN.md), which adds one model and one asset.
+`publish`.
+
+**Twelve assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
+[scripts](scripts), and ten more — Amanda (three passes), Seth (two), a hatch, drum, scrap heap, field pump and a
+shed — painted as pixel-grid SVGs by Claude models driven through the harness skills and published through scripted
+sittings (K45–K46). There is **still no model inside Ochre's own loop, no web page and no deployment yet**: the next
+step is milestone 2, in [`docs/PLAN.md`](docs/PLAN.md), which adds one model and one asset. Animation is not solved;
+the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
+(O3).
 
 ```
 cargo build
