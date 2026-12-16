@@ -30,6 +30,9 @@ In this order, from the Ochre repo root:
    list), `layout.png`, `refs/`. If the request came as text from Autumn, use *her* words; never
    invent world lines or opinions (rule 9).
 4. The asset row you are making: `id`, `kind`, `size`, `ground`, `notes`.
+5. The craft rules: [`references/pixel-craft.md`](references/pixel-craft.md) in this skill folder —
+   the numeric brief, lighting, shade and outline rules, and the critique checklist. Read it before
+   drawing. It is what turns a first render into a blockout instead of a deliverable.
 
 **Legal sizes** (from `docs/SPEC.md`; C2 fails anything else):
 
@@ -89,8 +92,9 @@ Then judge against the persona:
   `out/<sitting>/` from earlier sittings to compare.
 
 Edit the SVG and run `preview` again. Say honestly what still doesn't read; do not stop at the
-first render. Do not write code to loop over pixels and compute the sprite — you make every pixel
-decision (rule 4).
+first render. Critique against every line of the checklist in `references/pixel-craft.md` and write
+the answers — minimum two look passes before showing anything. Do not write code to loop over
+pixels and compute the sprite — you make every pixel decision (rule 4).
 
 Then:
 

@@ -87,6 +87,9 @@ folder so Claude Code finds them too:
 
 The SVG printer both skills use is [`tools/sprite_from_svg.py`](tools/sprite_from_svg.py) (standard
 library only): `validate`, `preview` (zoom and true-size frame PNGs) and `script` (an Ochre sitting).
+`ochre-sprite` also carries [`references/pixel-craft.md`](.agents/skills/ochre-sprite/references/pixel-craft.md),
+the craft rules (one top-left light, flat cel shading, selective outlines, hue-shifted ramps, clusters
+not speckle, a written critique checklist) distilled from the public pixel-art Agent Skills.
 It refuses fractional coordinates, other elements and off-palette colours rather than snapping or
 cleaning. It is the bridge until milestone 2's provider exists, so the sitting it emits is still a
 scripted one and the manifest records `"model": "scripted"` (K45).
