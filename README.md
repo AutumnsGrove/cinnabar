@@ -106,6 +106,8 @@ scripted one and the manifest records `"model": "scripted"` (K45).
 | [`docs/ROOMS.md`](docs/ROOMS.md) | The two rooms, their tools, and the placement bridge |
 | [`docs/BRIEF.md`](docs/BRIEF.md) | What Autumn hands over before a sitting |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | What has been settled, and by whom |
+| [`docs/ANIMATION.md`](docs/ANIMATION.md) | Not solved: the first walk-cycle attempt and what is still open |
+| [`experiments/seth-walk/`](experiments/seth-walk/) | Seth's first down-facing walk frames (experiment, not a published asset) |
 | [`docs/PLAN.md`](docs/PLAN.md) | The order to build it in, and the filled homelab intake sheet |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Running it on the homelab |
 | [`STACK.md`](STACK.md) | Every crate, why it is there, and the ones deliberately not chosen |

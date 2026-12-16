@@ -69,7 +69,7 @@ quality baseline. A $10–60 sitting is out of budget | Rig D104 | Hers |
 |---|---|---|
 | O1 | ~~**The pixel density**~~ | Settled: **320×180** (K26). What remains is the grid cell — 8 or 16 — which the first real sprite settles |
 | O2 | **The palette** | Shape settled (K30, K32): ramps as structure, eleven of them at six steps each. **Still hers to choose:** the values themselves (proposal in [`palettes/dusk-salvage.json`](../palettes/dusk-salvage.json), `status: PROPOSAL`), whether those nine materials are the right nine, and which names count as `ground` for C5 |
-| O3 | **Animation** | Frames, directions, and the consistency problem. Deliberately out of scope until the stills work |
+| O3 | **Animation** | **Not solved; one attempt made 2026-12-16.** A 4-frame down-facing walk for Seth anchored on `seth-02` (Haiku + pixel-craft rules) is saved in [`experiments/seth-walk/`](../experiments/seth-walk/), each frame passing the still gate in a scratch run. Autumn's verdict: *"it looks kinda janky, bvut for our first go at it? its not terrible!@"* Still open: an Ochre animation asset type (sheet/frames/fps/per-frame gate), a Rig loader, the other directions, cadence and packaging. Notes: [`docs/ANIMATION.md`](ANIMATION.md) |
 | O4 | **Where her manual placement happens** | The spec assumes the web surface. That surface is milestone 3 and may change shape |
 | O5 | ~~**The name**~~ | Settled: **Ochre** (K24) |
 | O6 | **When the map room gets a `render` hook at all** | Off by default and possibly never on. Rig's texture work is the argument against |
