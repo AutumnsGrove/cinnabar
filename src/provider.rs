@@ -29,7 +29,7 @@ pub const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
 
 /// How long one model request may take before it is treated as a failed sitting. A sitting that
 /// hangs on the network faster than the watchdog should fail itself with a sentence.
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(300);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// How many times a request is retried after a gateway/rate-limit error, with a doubling wait.
 const REQUEST_RETRIES: u32 = 4;
