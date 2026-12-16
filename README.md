@@ -58,9 +58,11 @@ and no model, and the sprite room has its tools: painting, `look`, `probe`, `che
 shed — painted as pixel-grid SVGs by Claude models driven through the harness skills and published through scripted
 sittings (K45–K46). Milestone 2's model-free half is built (K47): the painter now gets the real prompt — persona text
 from `personas/<name>.md` (hashed into the log and manifest), brief, palette, gate rules, tool schemas, the last few
-steps — and every tool returns its observation to the painter, not only to the log. There is **still no model inside
-Ochre's own loop, no web page and no deployment yet**: the next step is the provider half of milestone 2, in
-[`docs/PLAN.md`](docs/PLAN.md), which adds one model and one asset. Animation is not solved;
+steps — and every tool returns its observation to the painter, not only to the log. The provider half of milestone 2 is built (K48): `ochre paint` calls OpenCode Go's OpenAI-compatible endpoint with
+DeepSeek V4.1 Flash, attaches `look` pictures, sends the tool schemas, and records per-step tokens, `cost`,
+`list_cost`, `allowance` and a rate-card `estimated_usd` in the log. The first live sitting ran on 2026-12-16. There is
+**still no web page and no deployment yet**; the next step is a real sitting with her brief and her verdict, in
+[`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).
 

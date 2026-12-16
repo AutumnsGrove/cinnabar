@@ -120,6 +120,9 @@ pub struct OpenCodeGo {
     base_url: String,
     model: String,
     key: String,
+    /// One stable id per sitting, sent as `x-opencode-session` so Go can route and cache the
+    /// conversation. Without it Go answers 400 MissingSessionID.
+    session: String,
 }
 
 impl OpenCodeGo {
@@ -142,14 +145,23 @@ impl OpenCodeGo {
             .map_err(|e| Error::Provider(format!("cannot start the request runtime: {e}")))?;
         let client = reqwest::Client::builder()
             .timeout(REQUEST_TIMEOUT)
+            // A plain reqwest client sends no User-Agent, and OpenCode's edge answers that
+            // with a Cloudflare 1010 rather than a 401. Named, and carrying no key or version
+            // of the secret.
+            .user_agent(concat!("ochre/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|e| Error::Provider(format!("cannot build the HTTP client: {e}")))?;
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        let session = format!("ochre-{}-{nanos:x}", std::process::id());
         Ok(OpenCodeGo {
             runtime,
             client,
             base_url: base_url.into().trim_end_matches('/').to_string(),
             model: model.into(),
             key,
+            session,
         })
     }
 
@@ -200,10 +212,13 @@ impl OpenCodeGo {
             .client
             .post(&url)
             .bearer_auth(&self.key)
+            .header("x-opencode-session", &self.session)
             .json(body)
             .send()
             .await
-            .map_err(|e| Error::Provider(format!("request to {url} failed: {e}")))?;
+            .map_err(|e| {
+                Error::Provider(format!("request to {url} failed: {}", error_chain(&e)))
+            })?;
         let status = response.status();
         let text = response
             .text()
@@ -309,6 +324,18 @@ struct OcTokens {
     cache_write_5m: Option<u64>,
     #[serde(default)]
     cache_write_1h: Option<u64>,
+}
+
+/// An error and its causes on one line, because reqwest's own Display says only "error sending
+/// request" and the reason underneath is the part a person can act on.
+fn error_chain(error: &dyn std::error::Error) -> String {
+    let mut out = error.to_string();
+    let mut source = error.source();
+    while let Some(cause) = source {
+        out.push_str(&format!(": {cause}"));
+        source = cause.source();
+    }
+    out
 }
 
 /// Turn one Chat Completions response body into a `Reply`, including the cost record. `now_unix`
