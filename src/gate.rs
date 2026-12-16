@@ -343,6 +343,23 @@ fn c9_provenance(manifest: Option<&Manifest>) -> CheckResult {
         .because(|| format!("the manifest is missing {}", missing.join(", ")))
 }
 
+/// One check result as a readable line: id, name, verdict, measured number, and the reason when
+/// it failed. The same shape the gate prints and the prompt shows, so a painter reads the same
+/// words a person does.
+pub fn describe(r: &CheckResult) -> String {
+    let verdict = if r.passed { "pass" } else { "FAIL" };
+    let mut line = format!("{} {}: {verdict} ({:.3})", r.id, r.name, r.measured);
+    if !r.detail.is_empty() {
+        line.push_str(&format!(" - {}", r.detail));
+    }
+    line
+}
+
+/// Every result, one per line.
+pub fn describe_results(results: &[CheckResult]) -> String {
+    results.iter().map(describe).collect::<Vec<_>>().join("\n")
+}
+
 /// The gate rules as plain text for the painter's prompt: every check, what it measures and the
 /// limit it is held to. Facts only, straight from the code that runs the checks, so a limit
 /// cannot drift between the prompt and the gate.

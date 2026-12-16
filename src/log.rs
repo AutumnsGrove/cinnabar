@@ -76,7 +76,7 @@ pub enum Body {
         /// were read from their files.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         persona_hash: String,
-        palette: PaletteRef,
+        palette: Box<PaletteRef>,
         canvas: CanvasSpec,
         config: Config,
         /// The asset format, when the sitting is making an asset.

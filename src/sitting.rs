@@ -21,10 +21,10 @@ use crate::layout::Layout;
 use crate::log::{Body, CanvasSpec, LogWriter, PaletteRef};
 use crate::manifest::Manifest;
 use crate::observe;
-use crate::painter::{Painter, RawCall, ScriptStep};
+use crate::painter::{Observation, Painter, RawCall, ScriptStep, Turn};
 use crate::palette::Palette;
 use crate::persona::{self, Persona};
-use crate::prompt::{self, PromptInput};
+use crate::prompt::{self, HistoryStep, PromptInput};
 use crate::render;
 use crate::tools::{self, Outcome, Refusal};
 
@@ -206,6 +206,22 @@ fn parse_args<T: for<'de> Deserialize<'de>>(
 /// The one-step undo record: the most recent op, and the pixels it overwrote.
 type PendingUndo = (u64, Vec<(usize, u8)>);
 
+/// What one tool call returns to the painter: the text it reads back, and any picture files.
+#[derive(Debug, Clone, Default)]
+struct ToolReturn {
+    text: String,
+    images: Vec<String>,
+}
+
+impl ToolReturn {
+    fn text(text: impl Into<String>) -> Self {
+        ToolReturn {
+            text: text.into(),
+            images: Vec::new(),
+        }
+    }
+}
+
 struct Sitting<'a, W: Write> {
     /// The persona read from its file at the start: its text is the prompt and its hash is
     /// recorded in the log and the manifest.
@@ -226,6 +242,8 @@ struct Sitting<'a, W: Write> {
     canvas: Canvas,
     /// Check ids that failed the last time the gate ran, by the loop or by the painter.
     failing: Vec<String>,
+    /// The full result of the last gate run, for the prompt and for `check`'s reply.
+    last_check: Option<Vec<CheckResult>>,
     /// What the painter has written to itself with `note`, oldest first.
     journal: Vec<String>,
     undo_enabled: bool,
@@ -299,6 +317,7 @@ pub fn run<W: Write>(
         log,
         canvas: Canvas::blank(definition.canvas.width, definition.canvas.height)?,
         failing: Vec::new(),
+        last_check: None,
         journal: Vec::new(),
         undo_enabled: config.undo_enabled,
         pending_undo: None,
@@ -310,11 +329,11 @@ pub fn run<W: Write>(
         brief: brief_hash.clone(),
         persona: persona_name,
         persona_hash,
-        palette: PaletteRef {
+        palette: Box::new(PaletteRef {
             name: palette.name.clone(),
             version: palette.version,
             hash: palette.hash.clone(),
-        },
+        }),
         canvas: definition.canvas.clone(),
         config: config.clone(),
         kind: definition.kind.clone(),
@@ -327,6 +346,14 @@ pub fn run<W: Write>(
 
     let mut queue = Queue::default();
     let mut step = 0;
+    // Prefix pieces that do not change during a sitting are built once.
+    let palette_text = observe::describe_palette(palette);
+    let gate_rules = gate::rules_text();
+    let tool_schemas = serde_json::to_string_pretty(&tools::schemas())
+        .map_err(|e| Error::json("the tool schemas could not be serialised for the prompt", e))?;
+    let mut history: Vec<HistoryStep> = Vec::new();
+    // What the previous step's calls returned, handed to the painter with its next turn.
+    let mut observations: Vec<Observation> = Vec::new();
 
     // `loop` is an expression: the value of the `break` is how the sitting ended.
     let reason = loop {
@@ -349,18 +376,26 @@ pub fn run<W: Write>(
 
         let note_refs: Vec<(u64, &str)> = notes.iter().map(|(id, t)| (*id, t.as_str())).collect();
         let canvas_hash = sitting.canvas.hash();
+        let canvas_text = observe::describe_canvas(&sitting.canvas, palette);
         let prompt = prompt::build(&PromptInput {
-            persona: &definition.persona,
+            persona_name: &sitting.persona.name,
+            persona_text: &sitting.persona.text,
+            persona_hash: &sitting.persona.hash,
+            brief_id: &definition.brief_id,
+            brief: &definition.brief,
             brief_hash: &brief_hash,
-            palette_name: &palette.name,
-            palette_version: palette.version,
-            canvas_width: sitting.canvas.width(),
-            canvas_height: sitting.canvas.height(),
+            kind: definition.kind.as_deref(),
+            ground: &definition.ground,
+            canvas: &canvas_text,
             canvas_hash: &canvas_hash,
+            palette: &palette_text,
+            gate_rules: &gate_rules,
+            last_check: sitting.last_check.as_deref(),
+            tools: &tool_schemas,
             step,
             max_steps: config.max_steps,
+            history: &history,
             notes: &note_refs,
-            failures: &sitting.failing,
         });
         sitting.log.append(Body::Step {
             step,
@@ -368,25 +403,59 @@ pub fn run<W: Write>(
             notes: notes.iter().map(|(id, _)| *id).collect(),
         })?;
 
-        let Some(reply) = painter.step(step, &prompt) else {
+        let turn = Turn {
+            step,
+            prompt: &prompt,
+            observations: &observations,
+        };
+        let Some(reply) = painter.step(&turn) else {
             break "painter_exhausted";
         };
 
+        // The next step starts with a fresh slate of results; the previous ones live on in
+        // `history` inside the prompt.
+        observations = Vec::new();
+
         if reply.calls.is_empty() {
+            let text = reply.text;
             sitting.log.append(Body::EmptyStep {
                 step,
-                text: reply.text,
+                text: text.clone(),
             })?;
+            history.push(HistoryStep {
+                step,
+                calls: Vec::new(),
+                observations: vec![format!("(no tool calls) {text}")],
+            });
             continue;
         }
 
         let mut done = false;
+        let mut step_calls = Vec::new();
         for call in &reply.calls {
-            if sitting.handle(step, call)? {
+            let (is_done, returned) = sitting.handle(step, call)?;
+            let args = if call.args.is_null() {
+                String::new()
+            } else {
+                format!(" {}", call.args)
+            };
+            step_calls.push(format!("{}{args}", call.tool));
+            observations.push(Observation {
+                tool: call.tool.clone(),
+                args: call.args.clone(),
+                text: returned.text.clone(),
+                images: returned.images,
+            });
+            if is_done {
                 done = true;
                 break;
             }
         }
+        history.push(HistoryStep {
+            step,
+            calls: step_calls,
+            observations: observations.iter().map(|o| o.text.clone()).collect(),
+        });
         if done {
             break "done";
         }
@@ -418,40 +487,48 @@ pub fn run<W: Write>(
 }
 
 impl<W: Write> Sitting<'_, W> {
-    /// Handle one tool call. Returns `true` if it was `done`.
-    fn handle(&mut self, step: u32, call: &RawCall) -> Result<bool> {
+    /// Handle one tool call. Returns whether it was `done`, and what the painter is told back.
+    fn handle(&mut self, step: u32, call: &RawCall) -> Result<(bool, ToolReturn)> {
         match call.tool.as_str() {
             "done" => {
                 self.log.append(Body::Done { step })?;
-                return Ok(true);
+                Ok((true, ToolReturn::text("done")))
             }
-            "undo" => self.undo()?,
-            "look" => self.look(step, &call.args)?,
-            "publish" => self.publish(&call.args)?,
-            "note" => self.note(&call.args)?,
-            "read" => self.read(&call.args)?,
+            "undo" => Ok((false, self.undo()?)),
+            "look" => Ok((false, self.look(step, &call.args)?)),
+            "publish" => Ok((false, self.publish(&call.args)?)),
+            "note" => Ok((false, self.note(&call.args)?)),
+            "read" => Ok((false, self.read(&call.args)?)),
             // These three take no arguments, and one that is given some is refused rather than
             // ignored: an argument that does nothing is a painter that believes it did something.
             "check" => {
-                if self.expect_no_args("check", &call.args)? {
-                    self.check(step)?;
+                if let Some(refused) = self.expect_no_args("check", &call.args)? {
+                    return Ok((false, refused));
                 }
+                self.check(step)?;
+                Ok((false, ToolReturn::text(self.gate_summary())))
             }
             "palette" => {
-                if self.expect_no_args("palette", &call.args)? {
-                    let text = observe::describe_palette(self.palette);
-                    self.observed("palette", &call.args, &text)?;
+                if let Some(refused) = self.expect_no_args("palette", &call.args)? {
+                    return Ok((false, refused));
                 }
+                let text = observe::describe_palette(self.palette);
+                self.observed("palette", &call.args, &text)?;
+                Ok((false, ToolReturn::text(text)))
             }
             "canvas" => {
-                if self.expect_no_args("canvas", &call.args)? {
-                    let text = observe::describe_canvas(&self.canvas, self.palette);
-                    self.observed("canvas", &call.args, &text)?;
+                if let Some(refused) = self.expect_no_args("canvas", &call.args)? {
+                    return Ok((false, refused));
                 }
+                let text = observe::describe_canvas(&self.canvas, self.palette);
+                self.observed("canvas", &call.args, &text)?;
+                Ok((false, ToolReturn::text(text)))
             }
-            name => self.tool(name, &call.args)?,
+            name => {
+                let returned = self.tool(name, &call.args)?;
+                Ok((false, returned))
+            }
         }
-        Ok(false)
     }
 
     /// What the gate needs to know about this sitting. For an asset sitting that includes its
@@ -486,12 +563,21 @@ impl<W: Write> Sitting<'_, W> {
         gate::run(&self.canvas, &self.context(ground, self.published.as_ref()))
     }
 
+    /// The last gate run in words.
+    fn gate_summary(&self) -> String {
+        match &self.last_check {
+            Some(results) => gate::describe_results(results),
+            None => "the gate has not run".to_string(),
+        }
+    }
+
     /// Run the gate now and log the result. The loop does this on a timer and the painter can
     /// do it on demand with `check`; either way it is the same event, so a reader of the log
     /// sees one kind of record however the gate came to run.
     fn check(&mut self, step: u32) -> Result<()> {
         let results = self.gate_results();
         self.failing = gate::failures(&results);
+        self.last_check = Some(results.clone());
         self.log.append(Body::Check {
             step,
             failures: self.failing.clone(),
@@ -511,16 +597,17 @@ impl<W: Write> Sitting<'_, W> {
         Ok(())
     }
 
-    /// `true` if no arguments were given. Otherwise logs a refusal and returns `false`.
-    fn expect_no_args(&mut self, tool: &str, args: &Value) -> Result<bool> {
+    /// `Some(refusal)` when arguments were given to a tool that takes none. Otherwise `None`.
+    fn expect_no_args(&mut self, tool: &str, args: &Value) -> Result<Option<ToolReturn>> {
         let empty = args.is_null() || args.as_object().is_some_and(|o| o.is_empty());
-        if !empty {
-            self.refuse(
+        if empty {
+            Ok(None)
+        } else {
+            Ok(Some(self.refuse(
                 tool,
                 &Refusal::BadArgs(format!("`{tool}` takes no arguments")),
-            )?;
+            )?))
         }
-        Ok(empty)
     }
 
     /// `look`: what the canvas looks like, and what the gate says about it right now.
@@ -529,7 +616,7 @@ impl<W: Write> Sitting<'_, W> {
     /// failures" is literally what happens and nothing the painter was shown is missing from the
     /// log. Two pictures come back: a magnified one for checking pixels, and the asset at true
     /// size on its ground inside the project screen, which is the one that matters.
-    fn look(&mut self, step: u32, args: &Value) -> Result<()> {
+    fn look(&mut self, step: u32, args: &Value) -> Result<ToolReturn> {
         let requested = match parse_args::<LookArgs>("look", args) {
             Ok(a) => a.zoom,
             Err(refusal) => return self.refuse("look", &refusal),
@@ -569,22 +656,43 @@ impl<W: Write> Sitting<'_, W> {
             images: names.clone(),
         })?;
 
+        let mut images = Vec::new();
         if let Some(out) = &self.options.out_dir {
             let folder = out.join(&self.definition.sitting);
             std::fs::create_dir_all(&folder)
                 .map_err(|e| Error::io(format!("cannot create {}", folder.display()), e))?;
             write_png(&folder, &names[0], &zoomed)?;
             write_png(&folder, &names[1], &framed)?;
+            images.extend(
+                names
+                    .iter()
+                    .map(|name| folder.join(name).display().to_string()),
+            );
         }
-        Ok(())
+        // The text names the files by their log names, not their full paths, so the prompt does
+        // not depend on where the output folder happens to be. `images` carries the real paths.
+        let pictures = if images.is_empty() {
+            "no picture files written (no output directory)".to_string()
+        } else {
+            format!(
+                "pictures: {} (in the sitting's output folder)",
+                names.join(", ")
+            )
+        };
+        let text = format!(
+            "looked at the canvas: zoom {factor}x (pixels) and true size on the ground in the \
+             320x180 screen; {pictures}\n{}",
+            self.gate_summary()
+        );
+        Ok(ToolReturn { text, images })
     }
 
-    fn note(&mut self, args: &Value) -> Result<()> {
+    fn note(&mut self, args: &Value) -> Result<ToolReturn> {
         match parse_args::<NoteArgs>("note", args) {
             Ok(a) if !a.text.trim().is_empty() => {
                 self.journal.push(a.text.clone());
                 self.log.append(Body::Note { text: a.text })?;
-                Ok(())
+                Ok(ToolReturn::text("noted"))
             }
             Ok(_) => self.refuse(
                 "note",
@@ -594,8 +702,8 @@ impl<W: Write> Sitting<'_, W> {
         }
     }
 
-    /// `read`: the painter reading its own inputs. Plain text, hashed into the log.
-    fn read(&mut self, args: &Value) -> Result<()> {
+    /// `read`: the painter reading its own inputs. Plain text, hashed into the log and returned.
+    fn read(&mut self, args: &Value) -> Result<ToolReturn> {
         let what = match parse_args::<ReadArgs>("read", args) {
             Ok(a) => a.what,
             Err(refusal) => return self.refuse("read", &refusal),
@@ -626,15 +734,17 @@ impl<W: Write> Sitting<'_, W> {
                 );
             }
         };
-        self.observed("read", args, &text)
+        self.observed("read", args, &text)?;
+        Ok(ToolReturn::text(text))
     }
 
     fn describe_sitting(&self) -> String {
         let d = self.definition;
         format!(
-            "sitting {}\npersona {}\n{}\nmax_steps {}, undo {}, check every {} steps\nlayout: {}",
+            "sitting {}\npersona {} (sha256 {})\n{}\nmax_steps {}, undo {}, check every {} steps\nlayout: {}",
             d.sitting,
-            d.persona,
+            self.persona.name,
+            self.persona.hash,
             observe::describe_canvas(&self.canvas, self.palette),
             d.config.max_steps,
             if d.config.undo_enabled { "on" } else { "off" },
@@ -643,7 +753,7 @@ impl<W: Write> Sitting<'_, W> {
         )
     }
 
-    fn tool(&mut self, name: &str, args: &Value) -> Result<()> {
+    fn tool(&mut self, name: &str, args: &Value) -> Result<ToolReturn> {
         let parsed = tools::parse(name, args);
         if let Ok(call) = &parsed
             && call.mutates()
@@ -671,6 +781,12 @@ impl<W: Write> Sitting<'_, W> {
         match outcome {
             Err(refusal) => self.refuse(name, &refusal),
             Ok(Outcome::Mutated { previous }) => {
+                // Count only the pixels whose value actually differs, so "changed" is true even
+                // when a tool paints the colour that was already there.
+                let changed = previous
+                    .iter()
+                    .filter(|(index, old)| self.canvas.pixels()[*index] != *old)
+                    .count();
                 let seq = self.log.append(Body::Op {
                     tool: name.to_string(),
                     args: args.clone(),
@@ -679,7 +795,7 @@ impl<W: Write> Sitting<'_, W> {
                 })?;
                 self.pending_undo = Some((seq, previous));
                 self.just_undone = false;
-                Ok(())
+                Ok(ToolReturn::text(format!("changed {changed} pixels")))
             }
             Ok(Outcome::Observed(shown)) => {
                 self.log.append(Body::Read {
@@ -688,24 +804,29 @@ impl<W: Write> Sitting<'_, W> {
                     digest: sha256_hex(&[shown.as_bytes()]),
                     images: Vec::new(),
                 })?;
-                Ok(())
+                Ok(ToolReturn::text(shown))
             }
         }
     }
 
-    fn refuse(&mut self, tool: &str, refusal: &Refusal) -> Result<()> {
+    fn refuse(&mut self, tool: &str, refusal: &Refusal) -> Result<ToolReturn> {
         self.log.append(Body::Refused {
             tool: tool.to_string(),
             reason: refusal.reason().to_string(),
             detail: refusal.detail().to_string(),
         })?;
-        Ok(())
+        let text = if refusal.detail().is_empty() {
+            format!("refused ({})", refusal.reason())
+        } else {
+            format!("refused ({}): {}", refusal.reason(), refusal.detail())
+        };
+        Ok(ToolReturn::text(text))
     }
 
     /// One small undo (K3, spec § Undo). It reverts the most recent op and only that: after it,
     /// the painter must make a new op before it may undo again, so repeated `undo` cannot become
     /// a history scrub by the back door.
-    fn undo(&mut self) -> Result<()> {
+    fn undo(&mut self) -> Result<ToolReturn> {
         if let Some(done) = &self.published {
             let fixed = Refusal::Unsupported(format!(
                 "`{}` is published and fixed, so there is nothing to undo",
@@ -735,13 +856,14 @@ impl<W: Write> Sitting<'_, W> {
                     reason: reason.to_string(),
                     detail: String::new(),
                 })?;
+                Ok(ToolReturn::text(format!("refused ({reason})")))
             }
             Some((target, previous)) => {
                 self.canvas.restore(&previous);
                 self.log.append(Body::Undo { target })?;
                 self.just_undone = true;
+                Ok(ToolReturn::text(format!("undid op seq {target}")))
             }
         }
-        Ok(())
     }
 }

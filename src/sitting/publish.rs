@@ -9,7 +9,7 @@ use std::io::Write;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{Sitting, parse_args};
+use super::{Sitting, ToolReturn, parse_args};
 use crate::assets::{self, PublishError};
 use crate::error::Result;
 use crate::formats;
@@ -31,7 +31,7 @@ impl<W: Write> Sitting<'_, W> {
     /// An asset that fails a check may still be published. Abandoned work is evidence, and
     /// rule 6 says a gate that passes is not proof; what the manifest does is record the
     /// failures, so anyone who comes to use the asset finds out why they should not.
-    pub(super) fn publish(&mut self, args: &Value) -> Result<()> {
+    pub(super) fn publish(&mut self, args: &Value) -> Result<ToolReturn> {
         let a = match parse_args::<PublishArgs>("publish", args) {
             Ok(a) => a,
             Err(refusal) => return self.refuse("publish", &refusal),
@@ -120,14 +120,24 @@ impl<W: Write> Sitting<'_, W> {
             Err(PublishError::Failed(error)) => return Err(error),
         }
 
+        let failures = gate::failures(&manifest.checks);
+        let verdict = if failures.is_empty() {
+            "all checks that apply passed".to_string()
+        } else {
+            format!("failing {}", failures.join(", "))
+        };
+        let text = format!(
+            "published `{}` as {} {}x{} in {}; {verdict}",
+            manifest.id, manifest.kind, manifest.w, manifest.h, manifest.palette
+        );
         self.log.append(Body::Publish {
             asset: a.name,
             kind,
             canvas_hash: self.canvas.hash(),
-            failures: gate::failures(&manifest.checks),
+            failures,
         })?;
         self.published = Some(manifest);
-        Ok(())
+        Ok(ToolReturn::text(text))
     }
 
     /// The canvas of a published asset, for `stamp`. Refused if there is no library, no such

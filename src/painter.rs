@@ -16,6 +16,27 @@ pub struct RawCall {
     pub args: Value,
 }
 
+/// What one tool call showed the painter: the text it gets back, and any picture files.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Observation {
+    pub tool: String,
+    pub args: Value,
+    /// What the tool returned, as plain text. This is what the painter reads, not just what
+    /// the log hashed.
+    pub text: String,
+    /// Files `look` wrote, when it wrote them.
+    pub images: Vec<String>,
+}
+
+/// Everything a painter is given at the start of a step: the step number, the full prompt
+/// (persona, brief, palette, gate, tools, history, notes) and the structured results of the
+/// previous step's tool calls.
+pub struct Turn<'a> {
+    pub step: u32,
+    pub prompt: &'a str,
+    pub observations: &'a [Observation],
+}
+
 /// What a painter returned for one step.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Reply {
@@ -28,7 +49,7 @@ pub struct Reply {
 
 pub trait Painter {
     /// Produce the next step's reply, or `None` if this painter has nothing more to say.
-    fn step(&mut self, step: u32, prompt: &str) -> Option<Reply>;
+    fn step(&mut self, turn: &Turn<'_>) -> Option<Reply>;
 
     /// Who or what is painting, for the manifest. A model reports its model id.
     fn model(&self) -> String {
@@ -67,8 +88,8 @@ impl ScriptedPainter {
 }
 
 impl Painter for ScriptedPainter {
-    fn step(&mut self, step: u32, _prompt: &str) -> Option<Reply> {
-        self.at(step).map(|s| s.reply.clone())
+    fn step(&mut self, turn: &Turn<'_>) -> Option<Reply> {
+        self.at(turn.step).map(|s| s.reply.clone())
     }
 
     fn arrivals(&mut self, step: u32) -> Vec<String> {
@@ -95,11 +116,19 @@ mod tests {
         assert_eq!(step.reply.calls[0].tool, "px");
     }
 
+    fn turn(step: u32) -> Turn<'static> {
+        Turn {
+            step,
+            prompt: "",
+            observations: &[],
+        }
+    }
+
     #[test]
     fn the_painter_runs_out() {
         let mut painter = ScriptedPainter::new(vec![ScriptStep::default()]);
-        assert!(painter.step(1, "").is_some());
-        assert!(painter.step(2, "").is_none());
-        assert!(painter.step(0, "").is_none());
+        assert!(painter.step(&turn(1)).is_some());
+        assert!(painter.step(&turn(2)).is_none());
+        assert!(painter.step(&turn(0)).is_none());
     }
 }
