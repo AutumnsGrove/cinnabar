@@ -343,6 +343,33 @@ fn c9_provenance(manifest: Option<&Manifest>) -> CheckResult {
         .because(|| format!("the manifest is missing {}", missing.join(", ")))
 }
 
+/// The gate rules as plain text for the painter's prompt: every check, what it measures and the
+/// limit it is held to. Facts only, straight from the code that runs the checks, so a limit
+/// cannot drift between the prompt and the gate.
+pub fn rules_text() -> String {
+    let limits = format!(
+        "C3 limit {:.2}, C4 limit {:.2}, C5 limit {:.2} ({} levels of 255)",
+        C3_LIMIT,
+        C4_LIMIT,
+        C5_LIMIT,
+        (C5_LIMIT * 255.0).round() as u32
+    );
+    format!(
+        "C1 palette conformance: pixels that are neither empty nor in the palette; limit 0.\n\
+         C2 dimensions and scale: the size is allowed by the asset's format and fits the 320x180 screen at least once; the number is the whole-number scale factor.\n\
+         C3 thumbnail readability: share of the silhouette lost when shrunk {C3_SHRINK}x; limit at most {:.2}.\n\
+         C4 two-body distinctness: Jaccard distance between two actors' {C3_SHRINK}x-shrunk silhouettes; limit at least {:.2}; runs only for an actor with a counterpart.\n\
+         C5 contrast against ground: smallest luminance gap between the dominant colours (the colours covering half the painted pixels) and the ground's luminance range; limit at least {:.2} (about {} of 255).\n\
+         C6 door and mask agreement: declared doors with no walkable cell under them; limit 0; runs only with a layout.\n\
+         C9 provenance: empty fields among model, date, persona, brief and sitting; limit 0; runs for an asset sitting at publish, once a manifest exists.\n\
+         Limits: {limits}.",
+        C3_LIMIT,
+        C4_LIMIT,
+        C5_LIMIT,
+        (C5_LIMIT * 255.0).round() as u32
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -720,5 +747,15 @@ mod tests {
         assert!(!thin.passed);
         assert_eq!(thin.measured, 1.0);
         assert!(thin.detail.contains("model"), "{}", thin.detail);
+    }
+    #[test]
+    fn the_rules_text_names_every_check_and_its_limit_from_the_constants() {
+        let text = rules_text();
+        for id in ["C1", "C2", "C3", "C4", "C5", "C6", "C9"] {
+            assert!(text.contains(id), "{id} missing from:\n{text}");
+        }
+        assert!(text.contains(&format!("{:.2}", C3_LIMIT)), "{text}");
+        assert!(text.contains(&format!("{:.2}", C4_LIMIT)), "{text}");
+        assert!(text.contains(&format!("{:.2}", C5_LIMIT)), "{text}");
     }
 }

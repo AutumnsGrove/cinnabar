@@ -9,10 +9,11 @@
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::canvas::{Canvas, EMPTY};
 use crate::palette::Palette;
+use crate::render::MAX_ZOOM;
 use crate::shapes;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -712,6 +713,253 @@ fn describe_region(canvas: &Canvas, palette: &Palette, x: u32, y: u32, w: u32, h
     format!("({x}, {y}) {w}x{h}: {}; {mean}", list.join(", "))
 }
 
+/// JSON-schema descriptions of the sprite room's tool surface, for a model provider's tool
+/// definitions and for the prompt. They describe what each tool takes and returns and never
+/// advise (rule 4): the one exception is the persona, which is the place instructions live.
+///
+/// Kept beside `parse` so a tool added to the room has to be described in the same file.
+pub fn schemas() -> Vec<Value> {
+    let colour = || {
+        json!({
+            "type": "string",
+            "description": "a palette colour name, or `empty` to erase the pixel"
+        })
+    };
+    let readonly = || {
+        json!({
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+        })
+    };
+    vec![
+        json!({
+            "name": "px",
+            "description": "Paint one pixel. Returns the number of pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "c": colour()
+                },
+                "required": ["x", "y", "c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "line",
+            "description": "Paint a line between two on-canvas points. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x0": {"type": "integer", "minimum": 0},
+                    "y0": {"type": "integer", "minimum": 0},
+                    "x1": {"type": "integer", "minimum": 0},
+                    "y1": {"type": "integer", "minimum": 0},
+                    "c": colour()
+                },
+                "required": ["x0", "y0", "x1", "y1", "c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "rect",
+            "description": "Paint a filled rectangle, or its 1px outline when fill is false. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "w": {"type": "integer", "minimum": 1},
+                    "h": {"type": "integer", "minimum": 1},
+                    "c": colour(),
+                    "fill": {"type": "boolean", "default": true}
+                },
+                "required": ["x", "y", "w", "h", "c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "ellipse",
+            "description": "Paint a filled ellipse inside the box, or its 1px outline when fill is false. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "w": {"type": "integer", "minimum": 1},
+                    "h": {"type": "integer", "minimum": 1},
+                    "c": colour(),
+                    "fill": {"type": "boolean", "default": true}
+                },
+                "required": ["x", "y", "w", "h", "c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "fill",
+            "description": "Flood-fill the connected region of identical pixels at (x, y). Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "c": colour()
+                },
+                "required": ["x", "y", "c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "flip",
+            "description": "Mirror the whole canvas. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "axis": {"type": "string", "enum": ["horizontal", "vertical"]}
+                },
+                "required": ["axis"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "rotate",
+            "description": "Rotate the whole canvas clockwise. 90 and 270 are refused on a non-square canvas. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "deg": {"type": "integer", "enum": [90, 180, 270]}
+                },
+                "required": ["deg"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "clear",
+            "description": "Fill the whole canvas with one colour. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {"c": colour()},
+                "required": ["c"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "stamp",
+            "description": "Copy a rectangle of a published asset onto the canvas; the source's empty pixels are left alone. Returns pixels changed.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "src": {"type": "string", "description": "a published asset id"},
+                    "sx": {"type": "integer", "minimum": 0},
+                    "sy": {"type": "integer", "minimum": 0},
+                    "sw": {"type": "integer", "minimum": 1},
+                    "sh": {"type": "integer", "minimum": 1},
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "flip": {"type": "string", "enum": ["horizontal", "vertical"]}
+                },
+                "required": ["src", "sx", "sy", "sw", "sh", "x", "y"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "probe",
+            "description": "Sample one pixel, or a rectangle when w and h are both given, without changing anything. Returns palette names, luminance, hue and value as numbers.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "x": {"type": "integer", "minimum": 0},
+                    "y": {"type": "integer", "minimum": 0},
+                    "w": {"type": "integer", "minimum": 1},
+                    "h": {"type": "integer", "minimum": 1}
+                },
+                "required": ["x", "y"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "canvas",
+            "description": "Describe the canvas size and palette. Takes no arguments.",
+            "parameters": readonly()
+        }),
+        json!({
+            "name": "look",
+            "description": "Render the canvas as two pictures: a zoom for checking pixels and the asset at true size on its ground in the 320x180 screen, plus the gate's current failures. Runs the gate first.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "zoom": {"type": "integer", "minimum": 1, "maximum": MAX_ZOOM}
+                },
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "palette",
+            "description": "List every ramp darkest to lightest with each colour's luminance. Takes no arguments.",
+            "parameters": readonly()
+        }),
+        json!({
+            "name": "check",
+            "description": "Run the gate now and return each check's verdict and number. Takes no arguments.",
+            "parameters": readonly()
+        }),
+        json!({
+            "name": "note",
+            "description": "Write a line to the sitting's journal, for later steps or later sittings.",
+            "parameters": {
+                "type": "object",
+                "properties": {"text": {"type": "string"}},
+                "required": ["text"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "undo",
+            "description": "Revert the most recent op, once, until a new op is made. Takes no arguments; may be refused with a reason.",
+            "parameters": readonly()
+        }),
+        json!({
+            "name": "read",
+            "description": "Read an input of this sitting as plain text.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "what": {
+                        "type": "string",
+                        "enum": ["brief", "assets", "this", "journal", "log"]
+                    }
+                },
+                "required": ["what"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "publish",
+            "description": "Name the asset, declare the ground colours or ramps it sits on, and write it to the library with its manifest. Fixes the canvas for the rest of the sitting.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "the asset id; a taken name is refused"},
+                    "ground": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "ramp or colour names; defaults to the sitting's declared ground"
+                    }
+                },
+                "required": ["name"],
+                "additionalProperties": false
+            }
+        }),
+        json!({
+            "name": "done",
+            "description": "End the sitting. The gate still runs after it. Takes no arguments.",
+            "parameters": readonly()
+        }),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1113,5 +1361,41 @@ mod tests {
         );
         assert_eq!(reason(json!({"src":"s"})), "bad_args");
         assert!(parse("stamp", &at(0, 0)).unwrap().mutates());
+    }
+    #[test]
+    fn every_sprite_room_tool_has_a_json_schema() {
+        let schemas = schemas();
+        let names: Vec<&str> = schemas
+            .iter()
+            .map(|s| s["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "px", "line", "rect", "ellipse", "fill", "flip", "rotate", "clear", "stamp",
+                "probe", "canvas", "look", "palette", "check", "note", "undo", "read", "publish",
+                "done"
+            ]
+        );
+        let mut sorted = names.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        assert_eq!(sorted.len(), names.len(), "a tool is described twice");
+        for s in &schemas {
+            assert!(
+                s["description"].as_str().is_some_and(|d| !d.is_empty()),
+                "{s}"
+            );
+            let params = &s["parameters"];
+            assert_eq!(params["type"], "object", "{s}");
+            let props = params["properties"].as_object().unwrap();
+            for required in params["required"].as_array().into_iter().flatten() {
+                let name = required.as_str().unwrap();
+                assert!(
+                    props.contains_key(name),
+                    "{name} is required but undescribed"
+                );
+            }
+        }
     }
 }
