@@ -148,7 +148,7 @@ fn each_tool_actually_changes_the_canvas() {
 #[test]
 fn refusals_from_the_new_tools_are_logged_and_change_nothing() {
     let dir = scratch("m1-refusals");
-    let wide = r#"{"sitting":"s-wide","persona":"scripted","brief":"x","canvas":{"width":8,"height":4},
+    let wide = r#"{"sitting":"s-wide","persona":"sprite-painter","brief":"x","canvas":{"width":8,"height":4},
         "steps":[{"calls":[
             {"tool":"px","args":{"x":1,"y":1,"c":"rust"}},
             {"tool":"rotate","args":{"deg":90}},
@@ -181,7 +181,7 @@ fn refusals_from_the_new_tools_are_logged_and_change_nothing() {
     );
 
     // Only the one px landed, and the log still replays to it.
-    let only_px = r#"{"sitting":"s-wide","persona":"scripted","brief":"x","canvas":{"width":8,"height":4},
+    let only_px = r#"{"sitting":"s-wide","persona":"sprite-painter","brief":"x","canvas":{"width":8,"height":4},
         "steps":[{"calls":[{"tool":"px","args":{"x":1,"y":1,"c":"rust"}},{"tool":"done"}]}]}"#;
     let (expected, _, _) = run_script(&dir, "px", only_px, true);
     assert_eq!(ran.field("canvas_hash"), expected.field("canvas_hash"));
@@ -331,7 +331,7 @@ fn what_the_brief_says_is_what_read_brief_shows() {
     let dir = scratch("m1-brief");
     let with = |brief: &str| {
         format!(
-            r#"{{"sitting":"s","persona":"p","brief":"{brief}","canvas":{{"width":4,"height":4}},
+            r#"{{"sitting":"s","persona":"sprite-painter","brief":"{brief}","canvas":{{"width":4,"height":4}},
                 "steps":[{{"calls":[{{"tool":"read","args":{{"what":"brief"}}}},{{"tool":"done"}}]}}]}}"#
         )
     };
@@ -373,7 +373,7 @@ fn tools_that_take_no_arguments_refuse_any_and_an_empty_note_is_refused() {
 fn check_on_demand_logs_the_same_event_the_periodic_gate_does() {
     let dir = scratch("m1-check");
     // A 2x2 canvas with one door over a blocked mask: C6 fails whenever the gate runs.
-    let text = r###"{"sitting":"s","persona":"p","brief":"","canvas":{"width":2,"height":2},
+    let text = r###"{"sitting":"s","persona":"sprite-painter","brief":"","canvas":{"width":2,"height":2},
         "config":{"check_every":0},
         "layout":{"doors":[{"x":0,"y":0,"w":2,"h":1}],"walkable":["##","##"]},
         "steps":[{"calls":[{"tool":"check"},{"tool":"done"}]}]}"###;
@@ -423,7 +423,7 @@ fn probe_numbers_follow_the_palette_and_reading_a_region_is_a_read() {
 /// definition, for `ground`.
 fn looking(extra: &str, look: &str) -> String {
     format!(
-        r#"{{"sitting":"s-look","persona":"scripted","brief":"x","canvas":{{"width":16,"height":16}}{extra},
+        r#"{{"sitting":"s-look","persona":"sprite-painter","brief":"x","canvas":{{"width":16,"height":16}}{extra},
             "steps":[{{"calls":[
                 {{"tool":"px","args":{{"x":0,"y":0,"c":"rust"}}}},
                 {{"tool":"px","args":{{"x":15,"y":15,"c":"rust-lit"}}}},
@@ -566,7 +566,7 @@ fn a_zoom_that_would_be_too_large_is_refused_and_the_default_adapts() {
     let dir = scratch("m1-look-big");
     let wide = |args: &str| {
         format!(
-            r#"{{"sitting":"s-look","persona":"p","brief":"","canvas":{{"width":1000,"height":10}},
+            r#"{{"sitting":"s-look","persona":"sprite-painter","brief":"","canvas":{{"width":1000,"height":10}},
                 "steps":[{{"calls":[{{"tool":"look","args":{args}}},{{"tool":"done"}}]}}]}}"#
         )
     };
@@ -627,7 +627,7 @@ fn a_sitting_id_cannot_escape_the_output_directory() {
     let _ = fs::remove_dir_all(&escaped);
     for id in ["../../escape", "a/b", ".hidden", "", "has space"] {
         let text = format!(
-            r#"{{"sitting":"{id}","persona":"p","brief":"","canvas":{{"width":4,"height":4}},
+            r#"{{"sitting":"{id}","persona":"sprite-painter","brief":"","canvas":{{"width":4,"height":4}},
                 "steps":[{{"calls":[{{"tool":"look"}},{{"tool":"done"}}]}}]}}"#
         );
         let (ran, _, _) = run_script(&dir, "t", &text, true);
@@ -1212,7 +1212,7 @@ fn replay_with(
 /// A plain 40x24 canvas with the given calls, no asset kind.
 fn wide_sitting(id: &str, calls: &[&str]) -> String {
     format!(
-        r#"{{"sitting":"{id}","persona":"p","brief":"","canvas":{{"width":40,"height":24}},
+        r#"{{"sitting":"{id}","persona":"sprite-painter","brief":"","canvas":{{"width":40,"height":24}},
             "steps":[{{"calls":[{}]}}]}}"#,
         calls.join(",")
     )

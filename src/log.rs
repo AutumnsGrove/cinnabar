@@ -72,6 +72,10 @@ pub enum Body {
         /// SHA-256 of the brief text, fixed for the whole sitting (K20).
         brief: String,
         persona: String,
+        /// SHA-256 of the persona file's text (K47). Absent in logs from before personas
+        /// were read from their files.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        persona_hash: String,
         palette: PaletteRef,
         canvas: CanvasSpec,
         config: Config,

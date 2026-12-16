@@ -16,6 +16,7 @@ pub mod manifest;
 pub mod observe;
 pub mod painter;
 pub mod palette;
+pub mod persona;
 pub mod prompt;
 pub mod render;
 pub mod replay;

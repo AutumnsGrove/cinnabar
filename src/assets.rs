@@ -227,6 +227,7 @@ mod tests {
             scale: 90,
             sitting: "s".into(),
             persona: "p".into(),
+            persona_hash: "ph".into(),
             brief: "b".into(),
             brief_hash: "bh".into(),
             model: "scripted".into(),

@@ -1,6 +1,6 @@
 {
   "sitting": "s-basic",
-  "persona": "scripted",
+  "persona": "sprite-painter",
   "brief": "a 16x16 crate, to prove the loop",
   "canvas": { "width": 16, "height": 16 },
   "config": { "max_steps": 20, "check_every": 2 },

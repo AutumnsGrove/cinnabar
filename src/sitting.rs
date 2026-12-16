@@ -23,6 +23,7 @@ use crate::manifest::Manifest;
 use crate::observe;
 use crate::painter::{Painter, RawCall, ScriptStep};
 use crate::palette::Palette;
+use crate::persona::{self, Persona};
 use crate::prompt::{self, PromptInput};
 use crate::render;
 use crate::tools::{self, Outcome, Refusal};
@@ -98,6 +99,9 @@ pub struct Options {
     /// The asset library, where `publish` writes and `read assets` looks. `None` means there
     /// is no library, and those tools say so rather than guess.
     pub assets_dir: Option<PathBuf>,
+    /// Where the persona markdown files live. A sitting needs its persona file: the text is
+    /// the system prompt and its hash is provenance (K47), so `None` is an error.
+    pub personas_dir: Option<PathBuf>,
 }
 
 /// A sitting id becomes a folder name, so it is held to a short, boring alphabet. Otherwise a
@@ -203,6 +207,9 @@ fn parse_args<T: for<'de> Deserialize<'de>>(
 type PendingUndo = (u64, Vec<(usize, u8)>);
 
 struct Sitting<'a, W: Write> {
+    /// The persona read from its file at the start: its text is the prompt and its hash is
+    /// recorded in the log and the manifest.
+    persona: Persona,
     /// Who is painting, for the manifest.
     model: String,
     brief_hash: String,
@@ -238,6 +245,15 @@ pub fn run<W: Write>(
 ) -> Result<Finished> {
     let config = &definition.config;
     check_sitting_id(&definition.sitting)?;
+    let Some(personas_dir) = &options.personas_dir else {
+        return Err(Error::Script(format!(
+            "persona `{}` cannot be read: no personas directory is configured",
+            definition.persona
+        )));
+    };
+    let persona = persona::load(personas_dir, &definition.persona)?;
+    let persona_name = persona.name.clone();
+    let persona_hash = persona.hash.clone();
     let ground = render::ground_colour(palette, &definition.ground)?;
     if let Some(kind) = &definition.kind
         && !formats::is_kind(kind)
@@ -270,6 +286,7 @@ pub fn run<W: Write>(
 
     let brief_hash = sha256_hex(&[definition.brief.as_bytes()]);
     let mut sitting = Sitting {
+        persona,
         model: painter.model(),
         brief_hash: brief_hash.clone(),
         published: None,
@@ -291,7 +308,8 @@ pub fn run<W: Write>(
     sitting.log.append(Body::SittingStart {
         sitting: definition.sitting.clone(),
         brief: brief_hash.clone(),
-        persona: definition.persona.clone(),
+        persona: persona_name,
+        persona_hash,
         palette: PaletteRef {
             name: palette.name.clone(),
             version: palette.version,

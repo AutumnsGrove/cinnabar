@@ -28,6 +28,9 @@ enum Command {
         script: PathBuf,
         #[arg(long)]
         palette: PathBuf,
+        /// Where the persona markdown files live (`personas/<name>.md`)
+        #[arg(long, value_name = "DIR", default_value = "personas")]
+        personas: PathBuf,
         /// Where to write the log. Must not already exist.
         #[arg(long)]
         log: PathBuf,
@@ -81,6 +84,7 @@ fn dispatch(command: Command) -> Result<ExitCode> {
         Command::Run {
             script,
             palette,
+            personas,
             log,
             canvas_out,
             fixed_clock,
@@ -89,6 +93,7 @@ fn dispatch(command: Command) -> Result<ExitCode> {
         } => commands::run(&RunArgs {
             script,
             palette,
+            personas,
             log,
             canvas_out,
             fixed_clock,

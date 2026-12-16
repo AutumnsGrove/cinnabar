@@ -11,6 +11,7 @@ use std::process::Command;
 use ochre::log::{Body, read_events};
 
 pub const PALETTE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/palettes/dusk-salvage.json");
+pub const PERSONAS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/personas");
 
 pub struct Ran {
     pub code: i32,
@@ -67,6 +68,8 @@ pub fn run_script(dir: &Path, name: &str, script: &str, fixed: bool) -> (Ran, Pa
         s(&script_path),
         "--palette",
         PALETTE,
+        "--personas",
+        PERSONAS,
         "--log",
         s(&log),
         "--canvas-out",
@@ -97,7 +100,7 @@ pub fn replay(log: &Path, canvas_out: &Path) -> Ran {
 /// A 16x16 sitting from a list of steps, each given as raw JSON.
 pub fn script(config: &str, steps: &[&str]) -> String {
     format!(
-        r#"{{"sitting":"s-test","persona":"scripted","brief":"test","canvas":{{"width":16,"height":16}},
+        r#"{{"sitting":"s-test","persona":"sprite-painter","brief":"test","canvas":{{"width":16,"height":16}},
             "config":{config},"steps":[{}]}}"#,
         steps.join(",")
     )

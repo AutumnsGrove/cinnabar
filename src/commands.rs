@@ -18,6 +18,8 @@ use crate::sitting::{self, Options, Script};
 pub struct RunArgs {
     pub script: PathBuf,
     pub palette: PathBuf,
+    /// Where the persona markdown files live (`personas/<name>.md`).
+    pub personas: PathBuf,
     pub log: PathBuf,
     pub canvas_out: Option<PathBuf>,
     /// Use this timestamp for every event instead of the system clock.
@@ -44,6 +46,7 @@ pub fn run(args: &RunArgs) -> Result<bool> {
         &Options {
             out_dir: args.out.clone(),
             assets_dir: args.assets.clone(),
+            personas_dir: Some(args.personas.clone()),
         },
     )?;
 

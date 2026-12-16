@@ -458,7 +458,7 @@ fn layout16(walkable: &[(usize, usize)]) -> String {
 
 fn sitting_with_layout(layout: &str) -> String {
     format!(
-        r#"{{"sitting":"s-door","persona":"scripted","brief":"a door","canvas":{{"width":16,"height":16}},
+        r#"{{"sitting":"s-door","persona":"sprite-painter","brief":"a door","canvas":{{"width":16,"height":16}},
             "config":{{"check_every":1}},"layout":{layout},
             "steps":[{},{}]}}"#,
         step(&[&px(7, 3, "rust")]),

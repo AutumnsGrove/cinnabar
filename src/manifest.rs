@@ -25,6 +25,10 @@ pub struct Manifest {
     pub scale: u32,
     pub sitting: String,
     pub persona: String,
+    /// SHA-256 of the persona file's text. Optional in the type so manifests written before
+    /// personas were read from their files still deserialize (K47).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub persona_hash: String,
     /// The brief's name, and a hash of its text (K20).
     pub brief: String,
     pub brief_hash: String,
@@ -70,6 +74,7 @@ impl Manifest {
             scale: 11,
             sitting: "s-1".into(),
             persona: "sprite-painter".into(),
+            persona_hash: "personahash".into(),
             brief: "valley-01".into(),
             brief_hash: "def".into(),
             model: "scripted".into(),
