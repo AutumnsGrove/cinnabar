@@ -7,6 +7,32 @@ use serde::{Deserialize, Serialize};
 
 use crate::gate::CheckResult;
 
+/// Who authored a drawing when a coding agent painted the pixel-grid SVG and Ochre's scripted
+/// sitting applied it (K50, K51). Absent for a scripted sitting with no author recorded and for
+/// a sitting a model drove step by step — there the `model` field is the whole story.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Author {
+    /// The harness that painted: `claude-code`.
+    pub tool: String,
+    /// The model id the harness resolved to, e.g. `claude-haiku-5-5`. The manifest's `model`
+    /// repeats this so a reader who does not know about `author` still sees who made it.
+    pub model: String,
+    /// The harness session id, so the conversation can be resumed or read later.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub session_id: String,
+    /// Revision passes run after the first drawing (0 means the first drawing shipped).
+    #[serde(default)]
+    pub revisions: u32,
+    /// US dollars at list price as the harness reported them. On her Claude Code subscription
+    /// this is a list-price estimate, not a bill, and it is cumulative per session, not summed
+    /// across passes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost_usd: Option<f64>,
+    /// What `cost_usd` is: `list` for a list-price estimate on a subscription.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub cost_basis: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
     pub id: String,
@@ -34,6 +60,10 @@ pub struct Manifest {
     pub brief_hash: String,
     /// Who or what painted it. `scripted` for a script, a model id once there is a model.
     pub model: String,
+    /// Who authored the drawing, when a coding agent painted it (K51). Optional so manifests
+    /// written before the author route still deserialize.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author: Option<Author>,
     /// `YYYY-MM-DD`, UTC.
     pub date: String,
     /// What the gate measured at the moment of publishing.
@@ -78,6 +108,7 @@ impl Manifest {
             brief: "valley-01".into(),
             brief_hash: "def".into(),
             model: "scripted".into(),
+            author: None,
             date: "2026-12-08".into(),
             checks: vec![],
         }
@@ -109,5 +140,32 @@ mod tests {
         let m = Manifest::sample();
         let back: Manifest = serde_json::from_str(&serde_json::to_string(&m).unwrap()).unwrap();
         assert_eq!(back, m);
+    }
+
+    #[test]
+    fn an_author_block_round_trips_and_is_absent_when_none() {
+        let mut m = Manifest::sample();
+        m.author = Some(Author {
+            tool: "claude-code".into(),
+            model: "claude-haiku-5-5".into(),
+            session_id: "e231d750".into(),
+            revisions: 2,
+            cost_usd: Some(0.0325),
+            cost_basis: "list".into(),
+        });
+        let text = serde_json::to_string(&m).unwrap();
+        assert!(text.contains("\"author\""));
+        let back: Manifest = serde_json::from_str(&text).unwrap();
+        assert_eq!(back, m);
+
+        let plain = Manifest::sample();
+        assert!(!serde_json::to_string(&plain).unwrap().contains("author"));
+    }
+
+    #[test]
+    fn a_manifest_from_before_the_author_route_still_reads() {
+        let text = serde_json::to_string(&Manifest::sample()).unwrap();
+        let back: Manifest = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.author, None);
     }
 }

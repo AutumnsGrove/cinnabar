@@ -15,6 +15,7 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::gate::CheckResult;
+use crate::manifest::Author;
 use crate::painter::{CostTotals, Usage};
 use crate::sitting::Config;
 
@@ -98,6 +99,11 @@ pub enum Body {
         /// provider half.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         model: String,
+        /// Who authored the drawing when a coding agent painted it (K51): tool, model, session
+        /// id, revision rounds and the harness's cost estimate. Absent for a scripted sitting
+        /// with no author recorded and for a provider-driven sitting.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        author: Option<Author>,
         /// K23, stated in the artefact rather than implied by it.
         reproduces: String,
     },

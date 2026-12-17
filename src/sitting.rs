@@ -19,7 +19,7 @@ use crate::gate::{self, CheckResult};
 use crate::hash::sha256_hex;
 use crate::layout::Layout;
 use crate::log::{Body, CanvasSpec, LogWriter, PaletteRef};
-use crate::manifest::Manifest;
+use crate::manifest::{Author, Manifest};
 use crate::observe;
 use crate::painter::{CostTotals, Observation, Painter, RawCall, ScriptStep, Turn};
 use crate::palette::Palette;
@@ -88,6 +88,10 @@ pub struct Definition {
     /// For an actor: the id of the published asset it must read differently from (C4).
     #[serde(default)]
     pub counterpart: Option<String>,
+    /// Who authored the drawing, when a coding agent painted the pixel-grid SVG this scripted
+    /// sitting applies (K51). Absent for a script written by hand.
+    #[serde(default)]
+    pub author: Option<Author>,
 }
 
 /// What a run needs that is not part of the sitting itself.
@@ -230,6 +234,8 @@ struct Sitting<'a, W: Write> {
     persona: Persona,
     /// Who is painting, for the manifest.
     model: String,
+    /// Who authored the drawing when a coding agent painted it, for the log and the manifest.
+    author: Option<Author>,
     brief_hash: String,
     /// Set by `publish`. From then on the canvas is fixed, so the manifest stays true.
     published: Option<Manifest>,
@@ -305,9 +311,19 @@ pub fn run<W: Write>(
     }
 
     let brief_hash = sha256_hex(&[definition.brief.as_bytes()]);
+    // When a coding agent authored the drawing, the manifest and the log name it: the resolved
+    // model replaces `scripted`, and the author block carries the session, revision rounds and
+    // cost (K51). Otherwise the painter names itself.
+    let author = definition.author.clone();
+    let model = author
+        .as_ref()
+        .map(|a| a.model.trim().to_string())
+        .filter(|m| !m.is_empty())
+        .unwrap_or_else(|| painter.model());
     let mut sitting = Sitting {
         persona,
-        model: painter.model(),
+        model,
+        author,
         brief_hash: brief_hash.clone(),
         published: None,
         counterpart,
@@ -344,6 +360,7 @@ pub fn run<W: Write>(
         ground: definition.ground.clone(),
         layout: layout.map(Layout::hash),
         model: sitting.model.clone(),
+        author: sitting.author.clone(),
         reproduces: REPRODUCES.to_string(),
     })?;
 

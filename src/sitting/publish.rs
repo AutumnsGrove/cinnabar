@@ -104,6 +104,7 @@ impl<W: Write> Sitting<'_, W> {
             brief: self.definition.brief_id.clone(),
             brief_hash: self.brief_hash.clone(),
             model: self.model.clone(),
+            author: self.author.clone(),
             date: crate::date::iso_date(self.log.now()),
             checks,
         };

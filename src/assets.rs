@@ -231,6 +231,7 @@ mod tests {
             brief: "b".into(),
             brief_hash: "bh".into(),
             model: "scripted".into(),
+            author: None,
             date: "2026-12-08".into(),
             checks: vec![],
         }
