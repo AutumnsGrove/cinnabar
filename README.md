@@ -60,9 +60,10 @@ sittings (K45–K46). Milestone 2's model-free half is built (K47): the painter 
 from `personas/<name>.md` (hashed into the log and manifest), brief, palette, gate rules, tool schemas, the last few
 steps — and every tool returns its observation to the painter, not only to the log. The provider half of milestone 2 is built (K48): `ochre paint` calls OpenCode Go's OpenAI-compatible endpoint with
 DeepSeek V4.1 Flash, attaches `look` pictures, sends the tool schemas, and records per-step tokens, `cost`,
-`list_cost`, `allowance` and a rate-card `estimated_usd` in the log. The first live sitting ran on 2026-12-16. There is
-**still no web page and no deployment yet**; the next step is a real sitting with her brief and her verdict, in
-[`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
+`list_cost`, `allowance` and a rate-card `estimated_usd` in the log. Three live sittings published (`amanda-04`, `seth-03`, `painting-01`) and one provider is proven; her direction is that
+DeepSeek stays optional and Claude Code headless on the laptop is the default authoring route, with a shared viewer on
+the potato (K50). There is **still no web surface deployed yet**; next is the Claude Code author path and the viewer,
+in [`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).
 

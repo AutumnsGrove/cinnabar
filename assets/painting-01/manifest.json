@@ -1,0 +1,46 @@
+{
+  "id": "painting-01",
+  "kind": "prop",
+  "w": 24,
+  "h": 16,
+  "palette": "dusk-salvage",
+  "palette_version": 3,
+  "palette_hash": "def2db2597ef0cdc245215c4c38c7debc528c9279bb3d9ae83313e30c2d3baff",
+  "ground": [
+    "ground"
+  ],
+  "scale": 11,
+  "sitting": "s-painting-02",
+  "persona": "sprite-painter",
+  "persona_hash": "db9857202840714df5dd33a390648538a5edc45ce0b332d8a37f6054cc6552ea",
+  "brief": "painting",
+  "brief_hash": "84c1d0d40cf84e47bd34e1b4aa812cf508b153bbf309a737046c57ddd78c4987",
+  "model": "deepseek-v4.1-flash",
+  "date": "2026-12-17",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "palette conformance",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C2",
+      "name": "dimensions and scale",
+      "passed": true,
+      "measured": 11.0
+    },
+    {
+      "id": "C3",
+      "name": "thumbnail readability",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C5",
+      "name": "contrast against ground",
+      "passed": true,
+      "measured": 0.20784313725490197
+    }
+  ]
+}

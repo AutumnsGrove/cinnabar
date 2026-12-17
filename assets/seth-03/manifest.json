@@ -1,0 +1,52 @@
+{
+  "id": "seth-03",
+  "kind": "actor",
+  "w": 32,
+  "h": 40,
+  "palette": "dusk-salvage",
+  "palette_version": 3,
+  "palette_hash": "def2db2597ef0cdc245215c4c38c7debc528c9279bb3d9ae83313e30c2d3baff",
+  "ground": [
+    "ground"
+  ],
+  "scale": 4,
+  "sitting": "s-seth-03c",
+  "persona": "sprite-painter",
+  "persona_hash": "db9857202840714df5dd33a390648538a5edc45ce0b332d8a37f6054cc6552ea",
+  "brief": "seth-craft",
+  "brief_hash": "201bc1771d8619ebc5831381972f38f3445d361a92c08bc2d354e690acc7a6c9",
+  "model": "deepseek-v4.1-flash",
+  "date": "2026-12-16",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "palette conformance",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C2",
+      "name": "dimensions and scale",
+      "passed": true,
+      "measured": 4.0
+    },
+    {
+      "id": "C3",
+      "name": "thumbnail readability",
+      "passed": true,
+      "measured": 0.03861003861003861
+    },
+    {
+      "id": "C4",
+      "name": "two-body distinctness",
+      "passed": true,
+      "measured": 0.6
+    },
+    {
+      "id": "C5",
+      "name": "contrast against ground",
+      "passed": true,
+      "measured": 0.12549019607843137
+    }
+  ]
+}
