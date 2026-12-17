@@ -6,6 +6,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
+use ochre::author::{self, AuthorArgs};
 use ochre::commands::{self, GateArgs, PaintArgs, ReplayArgs, RunArgs};
 use ochre::error::Result;
 
@@ -79,6 +80,54 @@ enum Command {
         /// The env file holding OPENCODE_GO_API_KEY (default: the environment, then ~/Ochre/.env)
         #[arg(long, value_name = "FILE")]
         env_file: Option<PathBuf>,
+    },
+    /// Let Claude Code headless paint the pixel-grid SVG, then run Ochre's own scripted sitting,
+    /// gate and publish. Runs on the MacBook (K50); needs `claude` logged in. Exits 1 if the gate fails.
+    Author {
+        /// Which authoring harness to drive
+        #[arg(long = "with", default_value = "claude-code")]
+        r#with: String,
+        /// The sitting definition (JSON), the same fields as a script without `steps`
+        #[arg(long)]
+        sitting: PathBuf,
+        #[arg(long)]
+        palette: PathBuf,
+        /// Where the persona markdown files live (`personas/<name>.md`)
+        #[arg(long, value_name = "DIR", default_value = "personas")]
+        personas: PathBuf,
+        /// The asset id to publish under (a new id; a published name is taken for good)
+        #[arg(long)]
+        asset: String,
+        /// The model for `claude -p` (default: sonnet for an actor, haiku otherwise)
+        #[arg(long)]
+        model: Option<String>,
+        /// Revision passes after the first drawing
+        #[arg(long, default_value_t = author::DEFAULT_ROUNDS)]
+        rounds: u32,
+        /// Where to write the log. Must not already exist.
+        #[arg(long)]
+        log: PathBuf,
+        /// Also write the final canvas here, as JSON
+        #[arg(long)]
+        canvas_out: Option<PathBuf>,
+        /// Where the sitting's `look` writes its pictures, in a folder named for the sitting
+        #[arg(long, value_name = "DIR", default_value = "out")]
+        out: PathBuf,
+        /// The asset library: where `publish` writes, and `read assets` looks
+        #[arg(long, value_name = "DIR", default_value = "assets")]
+        assets: PathBuf,
+        /// Where the working drawings, prompts and replies go (`<work>/<sitting>/`)
+        #[arg(long, value_name = "DIR", default_value = "sittings")]
+        work: PathBuf,
+        /// Where the scripted sitting JSON is written (`<scripts>/<asset>.json`)
+        #[arg(long, value_name = "DIR", default_value = "scripts")]
+        scripts: PathBuf,
+        /// The SVG printer
+        #[arg(long, value_name = "FILE", default_value = "tools/sprite_from_svg.py")]
+        tool: PathBuf,
+        /// The Claude Code binary
+        #[arg(long, value_name = "BIN", default_value = "claude")]
+        claude_bin: String,
     },
     /// Rebuild a canvas from a log alone and check it against what the log recorded
     Replay {
@@ -156,6 +205,40 @@ fn dispatch(command: Command) -> Result<ExitCode> {
             model,
             base_url,
             env_file,
+        })
+        .map(verdict),
+        Command::Author {
+            r#with,
+            sitting,
+            palette,
+            personas,
+            asset,
+            model,
+            rounds,
+            log,
+            canvas_out,
+            out,
+            assets,
+            work,
+            scripts,
+            tool,
+            claude_bin,
+        } => author::author(&AuthorArgs {
+            with,
+            sitting,
+            palette,
+            personas,
+            asset,
+            model,
+            rounds,
+            log,
+            canvas_out,
+            out: Some(out),
+            assets: Some(assets),
+            work,
+            scripts,
+            tool,
+            claude_bin,
         })
         .map(verdict),
         Command::Replay {

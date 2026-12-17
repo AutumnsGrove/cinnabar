@@ -62,6 +62,10 @@ than an accident. A crate is not in `Cargo.toml` until the milestone that needs 
   solves it.
 - **Any dependency that phones home.** No telemetry crate, no error-reporting service, no analytics. The only outbound
   call in this program is the model provider, and it is a documented exception (K7, O8).
+- **A subprocess crate (`duct`, `xshell`, `tokio::process`).** `ochre author` shells out to `claude -p` and
+  `python3 tools/sprite_from_svg.py` with `std::process::Command`: spawn, write the prompt to a piped stdin, drop the
+  handle, `wait_with_output()`. That is the whole surface — a crate would only add a wrapper, and `author` is a
+  blocking one-shot CLI path outside the async runtime.
 
 ## Licence policy
 

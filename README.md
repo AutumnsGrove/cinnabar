@@ -53,8 +53,8 @@ sits beside the other assets, and that can be used in the game without being fix
 and no model, and the sprite room has its tools: painting, `look`, `probe`, `check`, `note`, `read`, `stamp` and
 `publish`.
 
-**Twelve assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
-[scripts](scripts), and ten more — Amanda (three passes), Seth (two), a hatch, drum, scrap heap, field pump and a
+**Sixteen assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
+[scripts](scripts), ten more — Amanda (three passes), Seth (two), a hatch, drum, scrap heap, field pump and a
 shed — painted as pixel-grid SVGs by Claude models driven through the harness skills and published through scripted
 sittings (K45–K46). Milestone 2's model-free half is built (K47): the painter now gets the real prompt — persona text
 from `personas/<name>.md` (hashed into the log and manifest), brief, palette, gate rules, tool schemas, the last few
@@ -62,7 +62,11 @@ steps — and every tool returns its observation to the painter, not only to the
 DeepSeek V4.1 Flash, attaches `look` pictures, sends the tool schemas, and records per-step tokens, `cost`,
 `list_cost`, `allowance` and a rate-card `estimated_usd` in the log. Three live sittings published (`amanda-04`, `seth-03`, `painting-01`) and one provider is proven; her direction is that
 DeepSeek stays optional and Claude Code headless on the laptop is the default authoring route, with a shared viewer on
-the potato (K50). There is **still no web surface deployed yet**; next is the Claude Code author path and the viewer,
+the potato (K50). **`ochre author --with claude-code` is built (K51):** it drives `claude -p` over the skills for a
+blockout and bounded revision passes, prints the final SVG into a scripted sitting, and runs Ochre's real log, gate and
+publish — recording the resolved Claude model, session id, revision rounds and list-price cost in the manifest and log.
+The default model is Sonnet for actors and Haiku for props. `painting-02` was authored this way (by hand, before the
+command existed). There is **still no web surface deployed yet**; next is the viewer (read-only, git-pulled in v1, K51),
 in [`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).
@@ -72,6 +76,8 @@ cargo build
 # a scratch library, because crate-01 is already published in assets/ and a name is taken for good
 ochre run --script scripts/crate-01.json --palette palettes/dusk-salvage.json \
   --log data/crate.jsonl --assets /tmp/ochre-assets   # --personas personas is the default
+ochre author --sitting sittings/<name>/sitting.json --asset <new-id> \
+  --palette palettes/dusk-salvage.json --log data/<sitting>.jsonl   # needs `claude` logged in (K51)
 ochre replay --log data/crate.jsonl --palette palettes/dusk-salvage.json
 ochre gate --canvas canvas.json --palette palettes/dusk-salvage.json
 cargo test
@@ -103,8 +109,11 @@ library only): `validate`, `preview` (zoom and true-size frame PNGs) and `script
 the craft rules (one top-left light, flat cel shading, selective outlines, hue-shifted ramps, clusters
 not speckle, a written critique checklist) distilled from the public pixel-art Agent Skills.
 It refuses fractional coordinates, other elements and off-palette colours rather than snapping or
-cleaning. It is the bridge until milestone 2's provider exists, so the sitting it emits is still a
-scripted one and the manifest records `"model": "scripted"` (K45).
+cleaning. The sitting it emits is a scripted one; run by hand its manifest records `"model": "scripted"`
+(K45). **`ochre author`** runs the same route itself — `claude -p` for the drawing passes, the printer for the
+preview and the script, then Ochre's real sitting — and records the resolved model, session id, revision rounds
+and list-price cost in the manifest and log (K51). It needs `claude` logged in to her subscription and runs on the
+MacBook, never the potato (K50).
 
 ## The documents
 

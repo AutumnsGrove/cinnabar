@@ -239,6 +239,24 @@ Reference, not a checklist. Each of these is in `src/` now, so you can read the 
   Python-trained instinct is right and C's is not.
 - **`#[serde(deny_unknown_fields)]`.** On each tool's argument struct, so `{"colour": "rust"}` is refused instead of
   silently dropped. A default that hides a typo would paint a different picture from the one the painter meant.
+- **`std::process::Command` instead of a subprocess crate.** `ochre author` shells out to `claude -p` and to
+  `python3 tools/sprite_from_svg.py`, which is `Command::new(...)`, args, piped stdin, `wait_with_output()` — the
+  standard library already covers it, so there is no `duct` or `xshell` dependency (section 3 stays the crate list).
+  The gotcha: write the prompt to `child.stdin.take()`, then let that handle drop **before** `wait_with_output()`.
+  The child reads stdin until EOF, and a still-open handle in the parent deadlocks the call. A blocking `Command` is
+  fine here because `author` is a one-shot CLI path, not inside the async provider runtime.
+- **Traits for the outside world, so the loop can be tested offline.** `author::Claude` (one drawing pass) and
+  `author::Medium` (preview and script) are two small traits. The real types spawn `claude` and python; the test
+  types return canned JSON and write `vN.svg` into a temp folder — the whole author loop, provenance and sitting run
+  are tested with no network, no subscription and no python, the same shape as `Painter` in milestone 0.
+- **Boxing one variant to keep an enum small.** Adding `author: Option<Author>` to `log::Body::SittingStart` tripped
+  `clippy::large_enum_variant` (the variant grew to 424 bytes, well past the next largest). `Option<Box<Author>>`
+  keeps the enum near the same size and costs one heap allocation on the rare event that carries an author. The
+  manifest's `Option<Author>` is not in an enum, so it stays unboxed.
+- **`#[serde(default)]` plus `skip_serializing_if` on new optional fields.** Every log and manifest written before
+  the author block still deserializes, and new ones omit the field when it is `None` — the same move as
+  `persona_hash` in K47. `#[serde(flatten)]` on `Script` lets `"author"` sit at the top of a script JSON and be
+  read into `Definition.author` without a wrapper object.
 
 ---
 

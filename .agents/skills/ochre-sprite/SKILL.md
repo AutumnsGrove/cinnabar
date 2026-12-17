@@ -147,8 +147,11 @@ published PNG or manifest by hand.
 If you are working in the Ochre repo itself (not just using it): commit in small Conventional
 Commits as `Autumn Brown <autumn@grove.place>`, straight to `main`. `scripts/<asset-id>.json` and
 `assets/<asset-id>/` are committed; `out/`, `data/`, `sittings/` and `target/` are gitignored.
-`manifest.json` says `"model": "scripted"` because this is a scripted sitting — the authoring
-harness is not recorded in Ochre's log yet. Say so if provenance matters; it waits on milestone 2.
+`manifest.json` says `"model": "scripted"` when you run the sitting by hand, because the authoring harness is not
+recorded in Ochre's log on that route. **Prefer `ochre author --with claude-code`** when you are at a shell: it
+drives `claude -p` through these same prompts and files, then prints the sitting, gates and publishes, and records
+the real model, session id, revision rounds and list-price cost in the manifest and log (K51). Say which route made
+an asset if provenance matters.
 
 ## Delegating the drawing (optional)
 

@@ -360,7 +360,7 @@ pub fn run<W: Write>(
         ground: definition.ground.clone(),
         layout: layout.map(Layout::hash),
         model: sitting.model.clone(),
-        author: sitting.author.clone(),
+        author: sitting.author.clone().map(Box::new),
         reproduces: REPRODUCES.to_string(),
     })?;
 
