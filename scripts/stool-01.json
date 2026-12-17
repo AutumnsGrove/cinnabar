@@ -1,0 +1,503 @@
+{
+  "author": {
+    "cost_basis": "list",
+    "cost_usd": 0.03447185,
+    "model": "claude-haiku-5-5",
+    "revisions": 2,
+    "session_id": "0e986f63-b27f-4d6b-a049-5ca35d67c0f5",
+    "tool": "claude-code"
+  },
+  "brief": "A small wooden stool, 16x16 prop: a round plank seat with three short legs peeking out, seen from above, in wood and clay tones. A yard prop. Publish it as `stool-01`.",
+  "brief_id": "stool",
+  "canvas": {
+    "height": 16,
+    "width": 16
+  },
+  "ground": [
+    "ground"
+  ],
+  "kind": "prop",
+  "persona": "sprite-painter",
+  "sitting": "s-stool-01",
+  "steps": [
+    {
+      "calls": [
+        {
+          "args": {
+            "what": "brief"
+          },
+          "tool": "read"
+        },
+        {
+          "args": {},
+          "tool": "palette"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 3,
+            "x": 5,
+            "y": 2
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 1,
+            "x": 8,
+            "y": 2
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 1,
+            "x": 9,
+            "y": 2
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 10,
+            "y": 2
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 2,
+            "x": 4,
+            "y": 3
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 4,
+            "x": 6,
+            "y": 3
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 1,
+            "x": 10,
+            "y": 3
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 11,
+            "y": 3
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 2,
+            "x": 3,
+            "y": 4
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_6",
+            "h": 1,
+            "w": 2,
+            "x": 5,
+            "y": 4
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 3,
+            "x": 7,
+            "y": 4
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 10,
+            "y": 4
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 4
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 1,
+            "x": 3,
+            "y": 5
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_6",
+            "h": 1,
+            "w": 1,
+            "x": 4,
+            "y": 5
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 5,
+            "x": 5,
+            "y": 5
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 10,
+            "y": 5
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 5
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 2,
+            "x": 3,
+            "y": 6
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 5,
+            "x": 5,
+            "y": 6
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 10,
+            "y": 6
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 6
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 1,
+            "x": 3,
+            "y": 7
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 6,
+            "x": 4,
+            "y": 7
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 10,
+            "y": 7
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 7
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_5",
+            "h": 1,
+            "w": 1,
+            "x": 3,
+            "y": 8
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 5,
+            "x": 4,
+            "y": 8
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 3,
+            "x": 9,
+            "y": 8
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 8
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 6,
+            "x": 3,
+            "y": 9
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 3,
+            "x": 9,
+            "y": 9
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 1,
+            "x": 12,
+            "y": 9
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_4",
+            "h": 1,
+            "w": 3,
+            "x": 4,
+            "y": 10
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 7,
+            "y": 10
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 3,
+            "x": 9,
+            "y": 10
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 5,
+            "y": 11
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 4,
+            "x": 7,
+            "y": 11
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 3,
+            "y": 11
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 2,
+            "x": 3,
+            "y": 12
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 11,
+            "y": 11
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 2,
+            "x": 11,
+            "y": 12
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_3",
+            "h": 1,
+            "w": 2,
+            "x": 7,
+            "y": 12
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {
+            "c": "clay_2",
+            "h": 1,
+            "w": 2,
+            "x": 7,
+            "y": 13
+          },
+          "tool": "rect"
+        },
+        {
+          "args": {},
+          "tool": "look"
+        },
+        {
+          "args": {},
+          "tool": "check"
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "args": {
+            "ground": [
+              "ground"
+            ],
+            "name": "stool-01"
+          },
+          "tool": "publish"
+        },
+        {
+          "args": {},
+          "tool": "done"
+        }
+      ]
+    }
+  ]
+}

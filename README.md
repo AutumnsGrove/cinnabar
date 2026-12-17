@@ -53,7 +53,7 @@ sits beside the other assets, and that can be used in the game without being fix
 and no model, and the sprite room has its tools: painting, `look`, `probe`, `check`, `note`, `read`, `stamp` and
 `publish`.
 
-**Sixteen assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
+**Seventeen assets are published in [`assets/`](assets/)**: a crate and a cart from the milestone's hand-written
 [scripts](scripts), ten more — Amanda (three passes), Seth (two), a hatch, drum, scrap heap, field pump and a
 shed — painted as pixel-grid SVGs by Claude models driven through the harness skills and published through scripted
 sittings (K45–K46). Milestone 2's model-free half is built (K47): the painter now gets the real prompt — persona text
@@ -66,7 +66,8 @@ the potato (K50). **`ochre author --with claude-code` is built (K51):** it drive
 blockout and bounded revision passes, prints the final SVG into a scripted sitting, and runs Ochre's real log, gate and
 publish — recording the resolved Claude model, session id, revision rounds and list-price cost in the manifest and log.
 The default model is Sonnet for actors and Haiku for props. `painting-02` was authored this way (by hand, before the
-command existed). There is **still no web surface deployed yet**; next is the viewer (read-only, git-pulled in v1, K51),
+command existed), and `stool-01` is the first asset authored end-to-end by the command — it passes C1/C2/C3/C9 and
+fails C5, which its manifest records (K52). There is **still no web surface deployed yet**; next is the viewer (read-only, git-pulled in v1, K51),
 in [`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).

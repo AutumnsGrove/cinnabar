@@ -1,0 +1,55 @@
+{
+  "id": "stool-01",
+  "kind": "prop",
+  "w": 16,
+  "h": 16,
+  "palette": "dusk-salvage",
+  "palette_version": 3,
+  "palette_hash": "def2db2597ef0cdc245215c4c38c7debc528c9279bb3d9ae83313e30c2d3baff",
+  "ground": [
+    "ground"
+  ],
+  "scale": 11,
+  "sitting": "s-stool-01",
+  "persona": "sprite-painter",
+  "persona_hash": "db9857202840714df5dd33a390648538a5edc45ce0b332d8a37f6054cc6552ea",
+  "brief": "stool",
+  "brief_hash": "079e74211037f24686171442ebca7c922dea043c9e7e208b2d94125b54a47fc9",
+  "model": "claude-haiku-5-5",
+  "author": {
+    "tool": "claude-code",
+    "model": "claude-haiku-5-5",
+    "session_id": "0e986f63-b27f-4d6b-a049-5ca35d67c0f5",
+    "revisions": 2,
+    "cost_usd": 0.03447185,
+    "cost_basis": "list"
+  },
+  "date": "2026-12-17",
+  "checks": [
+    {
+      "id": "C1",
+      "name": "palette conformance",
+      "passed": true,
+      "measured": 0.0
+    },
+    {
+      "id": "C2",
+      "name": "dimensions and scale",
+      "passed": true,
+      "measured": 11.0
+    },
+    {
+      "id": "C3",
+      "name": "thumbnail readability",
+      "passed": true,
+      "measured": 0.1
+    },
+    {
+      "id": "C5",
+      "name": "contrast against ground",
+      "passed": false,
+      "measured": 0.050980392156862744,
+      "detail": "dominant colour `clay_3` (luminance 90) is 13 from the ground's luminance range 14-77, and it needs at least 15"
+    }
+  ]
+}
