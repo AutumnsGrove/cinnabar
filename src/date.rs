@@ -29,6 +29,18 @@ pub fn iso_date(unix_seconds: u64) -> String {
     format!("{year:04}-{month:02}-{day:02}")
 }
 
+/// `YYYY-MM-DD HH:MM:SS` in UTC for a unix timestamp in seconds, for the viewer's log lines.
+pub fn iso_datetime(unix_seconds: u64) -> String {
+    let seconds = unix_seconds % 86_400;
+    format!(
+        "{} {:02}:{:02}:{:02}",
+        iso_date(unix_seconds),
+        seconds / 3_600,
+        (seconds % 3_600) / 60,
+        seconds % 60
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -55,6 +67,10 @@ mod tests {
     fn the_day_rolls_over_at_midnight_utc() {
         assert_eq!(iso_date(86_399), "1970-01-01");
         assert_eq!(iso_date(86_400), "1970-01-02");
+        assert_eq!(iso_datetime(0), "1970-01-01 00:00:00");
+        assert_eq!(iso_datetime(86_399), "1970-01-01 23:59:59");
+        assert_eq!(iso_datetime(1_796_688_000), "2026-12-08 00:00:00");
+        assert_eq!(iso_datetime(1_796_688_000 + 3_723), "2026-12-08 01:02:03");
     }
 
     #[test]

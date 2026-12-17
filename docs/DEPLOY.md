@@ -66,6 +66,11 @@ in a browser. It arrives at milestone 3; until then the binary is a CLI and ther
 - Refuse a request whose `Host` is not the tailnet name or loopback, and a state-changing request whose `Origin` does
   not match. `/healthz` is exempt, or the tile and the probe cannot reach it.
 
+**As built (K53):** `ochre serve --bind 127.0.0.1:8898 --assets assets --logs data --allow-host <tailnet-name>`.
+Loopback is always allowed; the tailnet name is passed on the command line rather than written into the repo, and a
+request whose `Host` is anything else is refused with 403 (`/healthz` is exempt). The v1 surface is read-only — GET
+routes only, no state-changing request exists yet — so the `Origin` rule waits for the note box or a run trigger.
+
 ## Building, and the one place it happens
 
 **CI builds. The box never does.** A GitHub Actions run on `main` produces a multi-arch image

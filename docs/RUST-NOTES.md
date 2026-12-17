@@ -257,6 +257,26 @@ Reference, not a checklist. Each of these is in `src/` now, so you can read the 
   the author block still deserializes, and new ones omit the field when it is `None` — the same move as
   `persona_hash` in K47. `#[serde(flatten)]` on `Script` lets `"author"` sit at the top of a script JSON and be
   read into `Definition.author` without a wrapper object.
+- **axum's `State`, extractors and one middleware.** `Router::with_state(viewer)` hands every handler a clone of the
+  `Viewer` (paths, `Arc<Palette>`, allowed hosts); `Path(id)` and `Query(lines)` pull the route parameter and query
+  string out of the request, and a handler returns anything that implements `IntoResponse` (`Html`, `(StatusCode,
+  String)`, `([(header::CONTENT_TYPE, …)], Vec<u8>)` for the PNG). The `Host` check is a `middleware::from_fn_with_state`
+  layer, so it runs before every route except the one path it exempts — no handler can forget it. axum 0.8 writes route
+  parameters as `{id}`, not the old `:id`; a `:id` is a literal path in 0.8.
+- **A runtime built by hand, not `#[tokio::main]`.** The binary is sync `main` returning `ExitCode`, so `serve` builds its
+  own `tokio::runtime::Builder` like the provider does, `block_on`s `TcpListener::bind`, then `block_on`s
+  `axum::serve(...)`. That keeps the `macros` feature and the `#[tokio::main]` attribute out of `main.rs` and means the
+  crate is one shape everywhere. `axum::serve` needs tokio's `net` feature for the listener.
+- **Testing a server without a client crate.** `tests/viewer.rs` binds `127.0.0.1:0` (the OS picks a free port), reads the
+  address back from `local_addr()`, spawns `axum::serve` on the runtime, and talks HTTP/1.1 over a plain
+  `std::net::TcpStream` (`Connection: close`, split on the first blank line). No test HTTP client, no dev-dependency, and
+  the tests exercise the real routing, headers and status codes.
+- **Formatting numbers without Python's `:g`.** Rust's `{:g}` does not exist; `num()` formats to three decimals and
+  trims trailing zeros (`0.0509…` → `0.051`, `0.1` → `0.1`), which is short enough for a gate chip and honest about
+  precision.
+- **A function shadowed by a local of the same name.** `let nav = nav();` at the top of a page function lets the format
+  string say `{nav}` while the function `nav()` still exists for the others — the local is found first, and the call on
+  the right-hand side is resolved before the binding exists.
 
 ---
 

@@ -33,7 +33,8 @@ than an accident. A crate is not in `Cargo.toml` until the milestone that needs 
 | `clap` (`derive`) | 4.6.10 | 2026-12-08 | Milestone 0 |
 | `png` | 0.18.1 | 2026-12-08 | Milestone 1. Writes the two pictures `look` returns. Its API was read from the unpacked crate source, because Context7 indexes only the `image` crate, which this file declines. `Writer::finish` is used rather than a drop, since a dropped `Writer` swallows a failed final write. MIT OR Apache-2.0, pulls in `simd-adler32` and `zlib-rs` and no C |
 | `reqwest` | 0.13.5 | 2026-12-16 | Milestone 2, the provider. `default-features = false`, features `rustls` and `json`; `rustls` not OpenSSL. Pulls `rustls` 0.23.49, `aws-lc-rs` and `aws-lc-sys` (C/assembly, built by `cc`), `hyper`, `quinn` and friends. MIT OR Apache-2.0 |
-| `tokio` | 1.54.2 | 2026-12-16 | Milestone 2, with `reqwest`: features `rt-multi-thread` and `time`. One multi-thread runtime owned by `OpenCodeGo`, `block_on` inside the sync `Painter::step` |
+| `tokio` | 1.54.2 | 2026-12-16 | Milestone 2, with `reqwest`: features `rt-multi-thread` and `time`. One multi-thread runtime owned by `OpenCodeGo`, `block_on` inside the sync `Painter::step`. `net` added 2026-12-17 for the viewer's `TcpListener` |
+| `axum` | 0.8.9 | 2026-12-17 | Milestone 3, the viewer (K53). Routing, extractors and one middleware for the Host check; hyper and tower were already in the lock through `reqwest`. MIT. Pulls `axum-core`, `matchit`, `serde_path_to_error`, `serde_urlencoded`, `httpdate`, `mime` |
 
 ## Development only
 
@@ -62,6 +63,7 @@ than an accident. A crate is not in `Cargo.toml` until the milestone that needs 
   solves it.
 - **Any dependency that phones home.** No telemetry crate, no error-reporting service, no analytics. The only outbound
   call in this program is the model provider, and it is a documented exception (K7, O8).
+- **`rust-embed` and SvelteKit for the viewer v1.** The read-only viewer is server-rendered HTML with inline CSS and no JavaScript (K53), so there is nothing to embed and no frontend build to run. They wait for a surface that actually needs JS — the note box and run trigger.
 - **A subprocess crate (`duct`, `xshell`, `tokio::process`).** `ochre author` shells out to `claude -p` and
   `python3 tools/sprite_from_svg.py` with `std::process::Command`: spawn, write the prompt to a piped stdin, drop the
   handle, `wait_with_output()`. That is the whole surface — a crate would only add a wrapper, and `author` is a

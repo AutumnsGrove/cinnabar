@@ -9,6 +9,7 @@ use clap::{Parser, Subcommand};
 use ochre::author::{self, AuthorArgs};
 use ochre::commands::{self, GateArgs, PaintArgs, ReplayArgs, RunArgs};
 use ochre::error::Result;
+use ochre::web::{self, ServeArgs};
 
 #[derive(Parser)]
 #[command(
@@ -129,6 +130,29 @@ enum Command {
         #[arg(long, value_name = "BIN", default_value = "claude")]
         claude_bin: String,
     },
+    /// Serve the read-only viewer: the asset library and sitting log tails over HTTP (K51).
+    /// Loopback only; `tailscale serve` puts it on the tailnet (K28). No writes, no run trigger.
+    Serve {
+        /// Address to listen on (loopback only; never 0.0.0.0 — DEPLOY.md)
+        #[arg(long, default_value = "127.0.0.1:8898")]
+        bind: String,
+        /// The asset library
+        #[arg(long, value_name = "DIR", default_value = "assets")]
+        assets: PathBuf,
+        /// Where the sitting logs live (`*.jsonl`)
+        #[arg(long, value_name = "DIR", default_value = "data")]
+        logs: PathBuf,
+        /// The palette, for each asset's ground colour
+        #[arg(
+            long,
+            value_name = "FILE",
+            default_value = "palettes/dusk-salvage.json"
+        )]
+        palette: PathBuf,
+        /// A host name to answer besides loopback (the tailnet name `tailscale serve` sends)
+        #[arg(long = "allow-host", value_name = "NAME")]
+        allow_hosts: Vec<String>,
+    },
     /// Rebuild a canvas from a log alone and check it against what the log recorded
     Replay {
         #[arg(long)]
@@ -241,6 +265,20 @@ fn dispatch(command: Command) -> Result<ExitCode> {
             claude_bin,
         })
         .map(verdict),
+        Command::Serve {
+            bind,
+            assets,
+            logs,
+            palette,
+            allow_hosts,
+        } => web::serve(&ServeArgs {
+            bind,
+            assets,
+            logs,
+            palette,
+            allow_hosts,
+        })
+        .map(|()| ExitCode::SUCCESS),
         Command::Replay {
             log,
             palette,

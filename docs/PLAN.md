@@ -167,6 +167,8 @@ box. Notes go into the queue (K4, [`SPEC.md`](SPEC.md) § The steering queue).
 
 **Status, 2026-12-17 — pulled forward after `ochre author`.** Her choice for v1 (K51): **read-only and git-pulled** — the potato serves the asset library and sitting log tails to the tailnet, assets arrive by `git pull`, no remote run trigger in v1. `out/gallery.html` is the static prototype. The note box and run queue wait for a later slice.
 
+**Viewer v1 built, 2026-12-17 (K53).** `ochre serve` — read-only, server-rendered, on axum, loopback `127.0.0.1:8898`, `--allow-host` for the tailnet name: `/` gallery, `/assets/{id}`, `/sittings`, `/sittings/{name}` log tail, `/healthz`. GET only. Tested over a real socket (`tests/viewer.rs`, 6 tests) and run locally against the real library and logs. Not deployed to the potato yet; the note box and run queue wait for the next slice.
+
 ---
 
 ## 4. Batch
