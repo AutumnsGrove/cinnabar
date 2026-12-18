@@ -26,3 +26,43 @@ jobs:
         run: make check
       - name: Advisories against the lockfile
         run: make audit
+
+  # The Dockerfile is the deployable artefact, so a pull request builds it and drives the container:
+  # the health reply carries the stamp the build was given, the gallery renders the real library, the
+  # Host check refuses a foreign name, and doctor passes both its file checks and its --probe.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: cinnabar:ci
+          build-args: VERSION=ci
+          cache-from: type=gha,scope=cinnabar-image
+          cache-to: type=gha,mode=max,scope=cinnabar-image
+      - name: The image serves the viewer and its doctor passes
+        run: |
+          set -euo pipefail
+          logs="$(mktemp -d)"
+          trap 'docker rm -f cinnabar >/dev/null 2>&1 || true; rm -rf "$logs"' EXIT
+          # The same shape compose runs on the box: host networking so the loopback bind stays
+          # literal, the checkout's assets and palettes read-only, an empty logs folder.
+          docker run -d --name cinnabar --network host \
+            -v "$PWD/assets:/assets:ro" -v "$PWD/palettes:/palettes:ro" -v "$logs:/data:ro" \
+            cinnabar:ci serve --bind 127.0.0.1:8898 --assets /assets --logs /data \
+            --palette /palettes/dusk-salvage.json
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8898/healthz && break; sleep 1; done
+          # Exactly the two fields, and the stamp the build was given: a version that never reached
+          # option_env! looks the same as no image at all.
+          test "$(curl -fsS http://127.0.0.1:8898/healthz | tr -d ' \n')" = '{"status":"ok","version":"ci"}'
+          curl -fsS http://127.0.0.1:8898/ | grep -q '<title>Cinnabar'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8898/)" = 403
+          # doctor's file checks pass inside the container, naming each check.
+          docker exec cinnabar /cinnabar doctor --assets /assets --logs /data \
+            --palette /palettes/dusk-salvage.json
+          # And the container's own HEALTHCHECK command, the only probe a distroless image has.
+          docker exec cinnabar /cinnabar doctor --probe
