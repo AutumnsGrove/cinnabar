@@ -34,10 +34,10 @@ The properties that matter, and where they come from:
 | **Image pinned by digest** | `ghcr.io/autumnsgrove/cinnabar@sha256:…` in `~/Cinnabar/.env` | `:latest` is a floating tag; a digest is the thing that was scanned and tested |
 | **The box never builds** | no `build:` key in the deployed compose file | a cold build on a small board peaks near the swap ceiling; CI builds, the box pulls |
 | **Restart** | `restart: always` | not `unless-stopped`: a container that has ever been sent a signal counts as manually stopped and would stay down after a reboot |
-| **Health** | the image's own `HEALTHCHECK` runs `cinnabar doctor --probe` | a distroless image has no shell and no curl, so the binary has to ask itself |
+| **Health** | the image's own `HEALTHCHECK` runs `cinnabar doctor --probe` | a distroless image has no shell and no curl, so the binary has to ask itself. Built 2026-12-18: `/healthz` answers `{"status":"ok","version":"r<count>.<sha>"}` and the probe is one GET with a 5 s timeout |
 | **Not root** | `user: "1000:1000"`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, tmpfs `/tmp` | a root-run update leaves root-owned files that break the next one, and every writable path has to be a mount |
-| **One binary, one subcommand** | `cinnabar serve --steer` | the same shape as everything else on the box |
-| **Loopback only** | `127.0.0.1:8898:8080` | see the next section |
+| **One binary, one subcommand** | `cinnabar serve` (read-only v1; no `--steer` flag exists yet) | the same shape as everything else on the box |
+| **Loopback only** | `127.0.0.1:8898` with `network_mode: host`, no published port | the Sepia and Glimmer shape: the container's loopback is the potato's, so the bind stays literally true; see the next section |
 
 Two consequences worth stating plainly, because they are where this differs from a web app:
 
@@ -66,7 +66,7 @@ in a browser. It arrives at milestone 3; until then the binary is a CLI and ther
 - Refuse a request whose `Host` is not the tailnet name or loopback, and a state-changing request whose `Origin` does
   not match. `/healthz` is exempt, or the tile and the probe cannot reach it.
 
-**As built (K53):** `cinnabar serve --bind 127.0.0.1:8898 --assets assets --logs data --allow-host <tailnet-name>`.
+**As built (K53, K55):** `cinnabar serve --bind 127.0.0.1:8898 --assets /assets --logs /data --palette /palettes/dusk-salvage.json --allow-host $CINNABAR_ALLOW_HOST` in `docker-compose.yml`, host networking, assets and palettes mounted read-only from the checkout. In the repo: `cinnabar serve --bind 127.0.0.1:8898 --assets assets --logs data --allow-host <tailnet-name>`.
 Loopback is always allowed; the tailnet name is passed on the command line rather than written into the repo, and a
 request whose `Host` is anything else is refused with 403 (`/healthz` is exempt). The v1 surface is read-only — GET
 routes only, no state-changing request exists yet — so the `Origin` rule waits for the note box or a run trigger.
@@ -79,6 +79,18 @@ routes only, no state-changing request exists yet — so the `Origin` rule waits
 box build to drift apart, because neither is the artefact.
 
 The laptop still builds for development (`cargo run`, `make check`), and that build is never the thing deployed.
+
+**As built (K55, 2026-12-18):** `Dockerfile` is two stages, `rust:1.100.1-slim-bookworm` with `cmake` and
+`gcr.io/distroless/cc-debian12:nonroot` to run — the Debian release is matched on purpose because the binary links
+glibc, and `cmake` is there because `aws-lc-sys` under reqwest's rustls is C. `.github/workflows/docker-publish.yml`
+compiles each architecture on its own runner (amd64 on `ubuntu-latest`, arm64 on `ubuntu-24.04-arm`, no cross C
+toolchain — see `RUST-NOTES.md` 4), pushes by digest, assembles the manifest, scans arm64 with Trivy, and only then
+moves `:latest`. Its run summary prints the pinned reference for `.env`. `.github/workflows/ci.yml` also builds the
+image on every PR and drives the container (exact `/healthz` two fields with the `VERSION` stamp, the gallery, the
+Host check, `doctor` and `doctor --probe`).
+
+**Not built yet:** the host-side update watcher and its systemd units, the nightly backup job (`cinnabar-backups`
+does not exist, O9), the Meridian tile, and the homelab page — those are milestone 6 and live outside this repo.
 
 ## Secrets
 
@@ -117,6 +129,31 @@ reproduced.
 
 That is what milestone 0 in [`PLAN.md`](PLAN.md) is protecting.
 
+## Installing on the potato
+
+Not done yet — this is the step after the image has been published once. Whoever does it, once Autumn asks:
+
+```bash
+git clone https://github.com/AutumnsGrove/cinnabar "$HOME/Cinnabar"
+cd "$HOME/Cinnabar"
+mkdir -p data && chmod 700 data
+cp deploy/cinnabar.env.example .env && chmod 600 .env
+$EDITOR .env      # CINNABAR_IMAGE from the docker-publish summary; UID/GID; CINNABAR_ALLOW_HOST
+docker compose pull
+docker compose up -d
+curl -s http://localhost:8898/healthz
+docker compose exec cinnabar /cinnabar doctor --assets /assets --logs /data --palette /palettes/dusk-salvage.json
+sudo tailscale serve --bg --https=8898 http://127.0.0.1:8898
+tailscale serve status | grep 8898
+```
+
+The answer is exactly `{"status":"ok","version":"r...."}`. `tailscale serve --bg --https=8898 http://...` is the
+house form: `--bg 8898` alone reads `8898` as the target and serves it on 443, taking over whatever the root already
+proxies. The URL is `https://<the potato>.<tailnet>.ts.net:8898`.
+
+Untested on the potato: the watcher and backup jobs described above do not exist, so the first install is by hand.
+The compose file has been rendered with `docker compose config` and the image-driven checks pass locally.
+
 ## A deploy checklist
 
 For whoever does it, once asked:
@@ -126,7 +163,7 @@ For whoever does it, once asked:
       digest
 - [ ] The key file present, mode `0600`, owned by the right user
 - [ ] `docker compose up -d` serves `/healthz` on loopback with the two fields and a `version` of `r<count>.<sha>`
-- [ ] `cinnabar doctor` passes on the box and names each check
+- [ ] `cinnabar doctor` passes on the box and names each check (the container path flags are in the Installing section above)
 - [ ] A sitting completes with **no network**, and a replay of its log reproduces the canvas hash
 - [ ] The pain test: kill the container mid-sitting, watch it come back, and confirm the interrupted log is readable and
       says what happened

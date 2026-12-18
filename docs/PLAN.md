@@ -169,6 +169,8 @@ box. Notes go into the queue (K4, [`SPEC.md`](SPEC.md) § The steering queue).
 
 **Viewer v1 built, 2026-12-17 (K53).** `cinnabar serve` — read-only, server-rendered, on axum, loopback `127.0.0.1:8898`, `--allow-host` for the tailnet name: `/` gallery, `/assets/{id}`, `/sittings`, `/sittings/{name}` log tail, `/healthz`. GET only. Tested over a real socket (`tests/viewer.rs`, 6 tests) and run locally against the real library and logs. Not deployed to the potato yet; the note box and run queue wait for the next slice.
 
+**Viewer deploy shape built, 2026-12-18 (K55).** `Dockerfile` (two stages, distroless cc, `option_env!` version stamp, `HEALTHCHECK` running `cinnabar doctor --probe`), `cinnabar doctor` (file checks and `--probe`, `tests/doctor.rs` 6 tests), `/healthz` answering `{"status":"ok","version":"r...."}`, `docker-compose.yml` with host networking and the tailnet name from `.env`, `deploy/cinnabar.env.example`, and `.github/workflows/docker-publish.yml` (amd64 and arm64 built natively, Trivy scan, `:latest` moved after it). The image was built and driven locally (healthz stamp, gallery, `doctor`, `doctor --probe`) and the workflow checked with actionlint, but **nothing is deployed to the potato yet** and no published run of the workflow has happened.
+
 ---
 
 ## 4. Batch
@@ -203,6 +205,9 @@ size.
 ---
 
 ## 6. Deploy
+
+**Status, 2026-12-18 — the shape is built, nothing is on the potato.** The image, the publish workflow, `cinnabar doctor` and the compose file exist (K55, see §3's status). Still to do: the first published image and its pinned digest, `~/Cinnabar/.env` on the potato, `docker compose up -d`, `tailscale serve --bg --https=8898 http://127.0.0.1:8898`, the host-side update watcher and its systemd units, the nightly backup job to a `cinnabar-backups` bucket (O9), and the homelab page and Meridian tile (issue #45). Deploying is Autumn's deliberate act, not an agent's.
+
 
 **Deliverable.** The binary on the homelab, as a service, with the web surface reachable on the tailnet and backups
 running. See [`DEPLOY.md`](DEPLOY.md).

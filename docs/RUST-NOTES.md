@@ -151,6 +151,13 @@ the laptop, which is a day of `CC_*` environment variables waiting to happen.
 build compiles natively in an arm64 build container, so nothing is cross-compiled and no cross toolchain exists. This is
 the same decision as "the box never builds": CI produces the digest, the box pulls it.
 
+**As built (2026-12-18, K55):** `docker-publish.yml` runs one build job per architecture on a native runner —
+`ubuntu-latest` for amd64, `ubuntu-24.04-arm` for arm64 — each pushing by digest; a third job assembles the manifest.
+`--platform=$BUILDPLATFORM` (what Sepia's Go build uses) is not an option here because a cross-built arm64 binary would
+need a cross C compiler for `aws-lc-sys`. Two smaller gotchas from the same Dockerfile: the build stage is bookworm to
+match `distroless/cc-debian12` (mismatched glibc is a runtime `GLIBC_` symbol error, not a build error), and `cc` rather
+than `static` is the distroless base because the binary links glibc and there is no musl build.
+
 ---
 
 ## 5. Judging a crate, when a new one comes up
@@ -274,6 +281,11 @@ Reference, not a checklist. Each of these is in `src/` now, so you can read the 
 - **Formatting numbers without Python's `:g`.** Rust's `{:g}` does not exist; `num()` formats to three decimals and
   trims trailing zeros (`0.0509…` → `0.051`, `0.1` → `0.1`), which is short enough for a gate chip and honest about
   precision.
+- **A std-only HTTP probe.** `doctor --probe` is one `GET /healthz` to loopback, so `src/doctor.rs` opens a
+  `std::net::TcpStream` with 5 s read/write timeouts and writes the request by hand — no `reqwest`, no tokio runtime,
+  no TLS. Because it checks the *reply* (`200` and `"status":"ok"`) and not merely that a socket opened, a hung server
+  that accepted the connection still fails the check. `--probe` is what the image's `HEALTHCHECK` runs: distroless has
+  no shell and no curl, and the binary is the only thing inside that can ask itself.
 - **Compile-time build stamps with `option_env!`.** `src/version.rs` does `match option_env!("CINNABAR_VERSION") { Some(v) => v, None => "dev" }` in a `const`. `env!` is the sibling macro that fails the compile when the variable is missing; `option_env!` yields `Option<&'static str>`, so a local `cargo build` needs no env var and an image build (CI passes `VERSION` to the Dockerfile as an env var) bakes in `r<count>.<sha>`. It is a *compile-time* read — the binary answers `/healthz` from a constant, never from the process environment at run time. In Go this is `-ldflags -X`; in Rust no build script or linker flag is needed for a string.
 - **A function shadowed by a local of the same name.** `let nav = nav();` at the top of a page function lets the format
   string say `{nav}` while the function `nav()` still exists for the others — the local is found first, and the call on

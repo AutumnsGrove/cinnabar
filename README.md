@@ -69,7 +69,10 @@ publish — recording the resolved Claude model, session id, revision rounds and
 The default model is Sonnet for actors and Haiku for props. `painting-02` was authored this way (by hand, before the
 command existed), and `stool-01` is the first asset authored end-to-end by the command — it passes C1/C2/C3/C9 and
 fails C5, which its manifest records (K52). **The viewer v1 is built (K53):** `cinnabar serve` is a read-only, server-rendered HTTP surface — the asset gallery, an asset page with its checks and provenance, the sittings index and readable log tails, plus `/healthz` — bound to loopback `127.0.0.1:8898` (K28) with a `Host` check and an `--allow-host` flag for the tailnet name. It is **not deployed to the potato yet**; next is getting it there,
-in [`docs/PLAN.md`](docs/PLAN.md). Animation is not solved;
+in [`docs/PLAN.md`](docs/PLAN.md). The deploy shape is built (K55): `Dockerfile` (two stages, distroless,
+`/healthz` answering `{"status":"ok","version":"r<count>.<sha>"}`), `docker-compose.yml`, a
+`docker-publish` workflow that compiles amd64 and arm64 on native runners, scans and then moves `:latest`,
+and `cinnabar doctor` (file checks, and `--probe` for the image's own `HEALTHCHECK`). Animation is not solved;
 the first experiment is [`experiments/seth-walk/`](experiments/seth-walk/) and the notes are [`docs/ANIMATION.md`](docs/ANIMATION.md)
 (O3).
 
@@ -81,6 +84,7 @@ cinnabar run --script scripts/crate-01.json --palette palettes/dusk-salvage.json
 cinnabar author --sitting sittings/<name>/sitting.json --asset <new-id> \
   --palette palettes/dusk-salvage.json --log data/<sitting>.jsonl   # needs `claude` logged in (K51)
 cinnabar serve --bind 127.0.0.1:8898 --assets assets --logs data   # the read-only viewer (K53)
+cinnabar doctor      # the install check; `cinnabar doctor --probe` asks a running viewer's /healthz (K55)
 cinnabar replay --log data/crate.jsonl --palette palettes/dusk-salvage.json
 cinnabar gate --canvas canvas.json --palette palettes/dusk-salvage.json
 cargo test
