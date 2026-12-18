@@ -36,8 +36,10 @@ jobs:
         include:
           - platform: linux/amd64
             runner: ubuntu-latest
+            arch: amd64
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
+            arch: arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,12 +87,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "${{ runner.temp }}/digests"
+          # The file is named by arch, not by platform: `linux/arm64` would be a path, and the
+          # directory it names does not exist.
           echo "ghcr.io/autumnsgrove/cinnabar@${{ steps.build.outputs.digest }}" \
-            > "${{ runner.temp }}/digests/${{ matrix.platform }}"
+            > "${{ runner.temp }}/digests/${{ matrix.arch }}.txt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: digests-${{ matrix.platform }}
+          name: digests-${{ matrix.arch }}
           path: ${{ runner.temp }}/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -132,8 +136,8 @@ jobs:
         run: |
           set -euo pipefail
           refs=()
-          for f in "${{ runner.temp }}"/digests/*; do
-            echo "$(basename "$f"): $(cat "$f")"
+          for f in "${{ runner.temp }}"/digests/*.txt; do
+            echo "$(basename "$f" .txt): $(cat "$f")"
             refs+=("$(cat "$f")")
           done
           test "${#refs[@]}" -eq 2
