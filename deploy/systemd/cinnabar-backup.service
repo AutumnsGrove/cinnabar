@@ -1,0 +1,14 @@
+[Unit]
+Description=Cinnabar nightly backup (one shot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# The operator account, never root: the script reads ./data and talks to R2 with her own rclone config.
+User=@USER@
+WorkingDirectory=@INSTALL_DIR@
+ExecStart=@INSTALL_DIR@/deploy/backup/backup.sh
+# One rclone copy of a few kilobytes of JSONL and one read-back, both bounded inside the script; the unit
+# bound exists so a wedged transfer ends as a failure, not as a lock held until morning.
+TimeoutStartSec=1200

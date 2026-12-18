@@ -1,0 +1,13 @@
+[Unit]
+Description=Cinnabar's nightly backup
+
+[Timer]
+# 03:40 on the board's own clock: after Harbor (03:13), Sepia (03:30) and before Glimmer (03:50), so four
+# backups on a slow board are not all pulling at once.
+OnCalendar=*-*-* 03:40:00
+# A night the board was off is caught up at the next boot rather than silently skipped.
+Persistent=true
+Unit=cinnabar-backup.service
+
+[Install]
+WantedBy=timers.target

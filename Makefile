@@ -14,6 +14,7 @@ check:
 	$(MAKE) test
 	$(MAKE) deny
 	python3 -m unittest discover -s tools -p 'test_*.py'
+	bash deploy/watcher/test.sh
 
 fmt:
 	cargo fmt

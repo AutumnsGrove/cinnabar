@@ -1,0 +1,14 @@
+[Unit]
+Description=Cinnabar update watcher backstop, hourly
+
+[Timer]
+# The viewer has no in-app update button (K53 is read-only), so the timer is one of the two ways in: it
+# moves to the newest image and leaves update-signal/available and result for a person or Meridian to
+# read. A run with nothing new writes available only and installs nothing. Meridian's Update action and a
+# hand both start cinnabar-update.service, which is the other way in and does the same thing.
+OnBootSec=5min
+OnUnitActiveSec=1h
+Unit=cinnabar-update.service
+
+[Install]
+WantedBy=timers.target

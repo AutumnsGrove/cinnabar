@@ -1,0 +1,17 @@
+[Unit]
+Description=Cinnabar update watcher (one shot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# The operator account, never root: the script runs one fixed sequence (a log copy, git pull, one compose
+# pull and one compose up, a health poll, and a rollback on failure) and root would add blast radius
+# without adding a capability it needs.
+User=@USER@
+WorkingDirectory=@INSTALL_DIR@
+ExecStart=@INSTALL_DIR@/deploy/watcher/update.sh
+# Above the script's real worst case, so systemd never SIGKILLs it between a failed start and its rollback:
+# resolve 30s + snapshot 60s + git 60s + pull 300s + up 60s + health 40x(3+inspect)~150s + logs 20s +
+# rollback stop 60s + rollback up 60s + rollback health 150s, which is about 950s.
+TimeoutStartSec=1500
