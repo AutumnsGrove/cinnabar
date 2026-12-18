@@ -134,7 +134,7 @@ That is what milestone 0 in [`PLAN.md`](PLAN.md) is protecting.
 
 ## Installing on the potato
 
-As done on 2026-12-18. The box never builds: the checkout supplies the compose file, the assets and
+As done on 2026-12-18, live at `r134.ee56983` after the first watcher update. The box never builds: the checkout supplies the compose file, the assets and
 the palette, the image arrives by digest from GHCR, and the host units are the watcher and the backup.
 
 ```bash
