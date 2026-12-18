@@ -206,7 +206,8 @@ size.
 
 ## 6. Deploy
 
-**Status, 2026-12-18 — the shape is built, nothing is on the potato.** The image, the publish workflow, `cinnabar doctor` and the compose file exist (K55, see §3's status). Still to do: the first published image and its pinned digest, `~/Cinnabar/.env` on the potato, `docker compose up -d`, `tailscale serve --bg --https=8898 http://127.0.0.1:8898`, the host-side update watcher and its systemd units, the nightly backup job to a `cinnabar-backups` bucket (O9), and the homelab page and Meridian tile (issue #45). Deploying is Autumn's deliberate act, not an agent's.
+**Status, 2026-12-18 — installed on the potato; the rest of milestone 6 is open.** Deployed at `~/Cinnabar`, `r132.e40825b` pinned by digest, `/healthz` and the gallery answering over `tailscale serve` on 8898, `doctor` clean, the watcher and backup units installed (K56). Still to do: the `cinnabar-backups` bucket and `r2cinnabar` remote (O9, hers), a rollback drill with a deliberately broken image, the pain test (kill the container mid-sitting), a reboot test, syncing the laptop's logs to the box, and a first real sitting with the laptop shut — milestone 4's proof.
+
 
 
 **Deliverable.** The binary on the homelab, as a service, with the web surface reachable on the tailnet and backups

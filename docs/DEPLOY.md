@@ -89,8 +89,11 @@ moves `:latest`. Its run summary prints the pinned reference for `.env`. `.githu
 image on every PR and drives the container (exact `/healthz` two fields with the `VERSION` stamp, the gallery, the
 Host check, `doctor` and `doctor --probe`).
 
-**Not built yet:** the host-side update watcher and its systemd units, the nightly backup job (`cinnabar-backups`
-does not exist, O9), the Meridian tile, and the homelab page — those are milestone 6 and live outside this repo.
+**Built 2026-12-18 (K56):** the host-side update watcher (`deploy/watcher/update.sh`) with
+`cinnabar-update.service` and `cinnabar-update.timer`, and the nightly backup script (`deploy/backup/backup.sh`)
+with `cinnabar-backup.service` and `cinnabar-backup.timer`. **Not done:** the `cinnabar-backups` bucket and
+the `r2cinnabar` rclone remote (O9, hers), a rollback drill with a deliberately broken image, and syncing the
+laptop's sitting logs to the box so `/sittings` has something to show.
 
 ## Secrets
 
@@ -131,28 +134,65 @@ That is what milestone 0 in [`PLAN.md`](PLAN.md) is protecting.
 
 ## Installing on the potato
 
-Not done yet — this is the step after the image has been published once. Whoever does it, once Autumn asks:
+As done on 2026-12-18. The box never builds: the checkout supplies the compose file, the assets and
+the palette, the image arrives by digest from GHCR, and the host units are the watcher and the backup.
 
 ```bash
 git clone https://github.com/AutumnsGrove/cinnabar "$HOME/Cinnabar"
 cd "$HOME/Cinnabar"
-mkdir -p data && chmod 700 data
+mkdir -p data update-signal && chmod 700 data && chmod 750 update-signal
 cp deploy/cinnabar.env.example .env && chmod 600 .env
 $EDITOR .env      # CINNABAR_IMAGE from the docker-publish summary; UID/GID; CINNABAR_ALLOW_HOST
-docker compose pull
-docker compose up -d
+docker compose pull && docker compose up -d
 curl -s http://localhost:8898/healthz
 docker compose exec cinnabar /cinnabar doctor --assets /assets --logs /data --palette /palettes/dusk-salvage.json
 sudo tailscale serve --bg --https=8898 http://127.0.0.1:8898
 tailscale serve status | grep 8898
+
+# The host units. @INSTALL_DIR@ is $HOME/Cinnabar, @USER@ is autumn.
+INSTALL_DIR="$HOME/Cinnabar"
+USER_NAME="$(id -un)"
+for f in deploy/systemd/cinnabar-*.service deploy/systemd/cinnabar-*.timer; do
+  sed -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@USER@|$USER_NAME|g" "$f" |
+    sudo tee "/etc/systemd/system/$(basename "$f")" >/dev/null
+done
+sudo systemctl daemon-reload
+sudo systemctl enable --now cinnabar-update.timer cinnabar-backup.timer
 ```
 
 The answer is exactly `{"status":"ok","version":"r...."}`. `tailscale serve --bg --https=8898 http://...` is the
 house form: `--bg 8898` alone reads `8898` as the target and serves it on 443, taking over whatever the root already
-proxies. The URL is `https://<the potato>.<tailnet>.ts.net:8898`.
+proxies. The URL is `https://lepotato.taild95077.ts.net:8898`.
 
-Untested on the potato: the watcher and backup jobs described above do not exist, so the first install is by hand.
-The compose file has been rendered with `docker compose config` and the image-driven checks pass locally.
+## Updating
+
+The container never touches Docker. An update is a host oneshot that resolves the newest digest from
+GHCR, pins it in `.env`, pulls, recreates, and polls the image's own `HEALTHCHECK` (`cinnabar doctor
+--probe`); if the new image never becomes healthy the previous digest and the `data/` log copy go back
+and the container is recreated from them (K27).
+
+```bash
+sudo systemctl start cinnabar-update.service   # update to the newest image now
+cat ~/Cinnabar/update-signal/result            # {"status":"ok|failed|skipped", ...}
+cat ~/Cinnabar/update-signal/available         # current/latest digests and when they were checked
+journalctl -u cinnabar-update.service -n 30 --no-pager
+```
+
+Three ways in, one path: **Meridian's Update action** on the tile (it starts the same unit),
+`cinnabar-update.timer` hourly as a backstop (which is also what updates the checkout by `git pull
+--ff-only`, so assets and the palette arrive without a new image), or the hand above. The script holds
+a lock, so a second start says so and exits. The `git pull` is why the first update after a docs-only
+commit still matters: the viewer reads `assets/` and `palettes/` from the checkout.
+
+## Backups
+
+`cinnabar-backup.timer` runs `deploy/backup/backup.sh` at 03:40 board time and mirrors `data/*.jsonl`
+to the project's own R2 bucket, `cinnabar-backups`, with `rclone copy` (never sync) and a read-back of
+one object; one receipt line per run lands in `data/backups/receipts.jsonl`. It records `skipped` and
+exits 0 while `data/` has no logs, which is the state today: the logs are produced on the laptop and
+have not been synced to the box yet. **The bucket and the scoped rclone remote `r2cinnabar` do not
+exist** (O9 — hers), so the first run with logs in `data/` will fail with that sentence until she
+creates them.
 
 ## A deploy checklist
 
