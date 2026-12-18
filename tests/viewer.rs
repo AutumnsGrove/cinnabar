@@ -122,7 +122,10 @@ fn healthz_answers_for_any_host_but_everything_else_checks_the_host() {
     let serving = serve(&dir, vec!["cinnabar.example.ts.net".into()]);
 
     let (status, body) = get_text(&serving.addr, "/healthz", "evil.example");
-    assert_eq!((status, body.trim()), (200, "ok"), "healthz is exempt");
+    assert_eq!(status, 200, "healthz is exempt");
+    let health: serde_json::Value = serde_json::from_str(&body).expect("healthz answers JSON");
+    assert_eq!(health["status"], "ok");
+    assert_eq!(health["version"], cinnabar::version::VERSION);
 
     let (status, _) = get_text(&serving.addr, "/", "evil.example");
     assert_eq!(status, 403, "a foreign Host is refused");

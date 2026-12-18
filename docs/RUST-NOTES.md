@@ -274,6 +274,7 @@ Reference, not a checklist. Each of these is in `src/` now, so you can read the 
 - **Formatting numbers without Python's `:g`.** Rust's `{:g}` does not exist; `num()` formats to three decimals and
   trims trailing zeros (`0.0509…` → `0.051`, `0.1` → `0.1`), which is short enough for a gate chip and honest about
   precision.
+- **Compile-time build stamps with `option_env!`.** `src/version.rs` does `match option_env!("CINNABAR_VERSION") { Some(v) => v, None => "dev" }` in a `const`. `env!` is the sibling macro that fails the compile when the variable is missing; `option_env!` yields `Option<&'static str>`, so a local `cargo build` needs no env var and an image build (CI passes `VERSION` to the Dockerfile as an env var) bakes in `r<count>.<sha>`. It is a *compile-time* read — the binary answers `/healthz` from a constant, never from the process environment at run time. In Go this is `-ldflags -X`; in Rust no build script or linker flag is needed for a string.
 - **A function shadowed by a local of the same name.** `let nav = nav();` at the top of a page function lets the format
   string say `{nav}` while the function `nav()` still exists for the others — the local is found first, and the call on
   the right-hand side is resolved before the binding exists.

@@ -26,4 +26,5 @@ pub mod shapes;
 pub mod silhouette;
 pub mod sitting;
 pub mod tools;
+pub mod version;
 pub mod web;

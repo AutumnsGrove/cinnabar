@@ -14,11 +14,11 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Path, Query, Request, State};
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::assets;
 use crate::date;
@@ -155,8 +155,34 @@ async fn host_guard(State(viewer): State<Viewer>, req: Request, next: Next) -> R
     }
 }
 
-async fn healthz() -> &'static str {
-    "ok"
+/// The one shape an outside monitor parses, so the two fields are a struct and not a hand-built
+/// string: both are always present, in this order. It is liveness, not readiness — it never waits
+/// on a sitting, so the tile does not flap for the length of one (DEPLOY.md).
+#[derive(Serialize)]
+struct Health {
+    status: &'static str,
+    version: &'static str,
+}
+
+async fn healthz() -> Response {
+    let health = Health {
+        status: "ok",
+        version: crate::version::VERSION,
+    };
+    let body = match serde_json::to_string(&health) {
+        Ok(body) => body,
+        // A struct of two strings cannot fail to encode; this keeps the handler total anyway.
+        Err(_) => return plain(StatusCode::INTERNAL_SERVER_ERROR, "cannot encode health\n"),
+    };
+    let mut response = Response::new(axum::body::Body::from(body));
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
 }
 
 async fn gallery(State(viewer): State<Viewer>) -> Response {

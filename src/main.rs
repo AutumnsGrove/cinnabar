@@ -13,7 +13,7 @@ use cinnabar::web::{self, ServeArgs};
 
 #[derive(Parser)]
 #[command(
-    version,
+    version = cinnabar::version::VERSION,
     about = "A studio that makes game assets with a palette, a log and a gate"
 )]
 struct Cli {
