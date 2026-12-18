@@ -7,6 +7,7 @@ pub mod author;
 pub mod canvas;
 pub mod commands;
 pub mod date;
+pub mod doctor;
 pub mod error;
 pub mod formats;
 pub mod gate;

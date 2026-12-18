@@ -8,6 +8,7 @@ use clap::{Parser, Subcommand};
 
 use cinnabar::author::{self, AuthorArgs};
 use cinnabar::commands::{self, GateArgs, PaintArgs, ReplayArgs, RunArgs};
+use cinnabar::doctor::{self, DoctorArgs};
 use cinnabar::error::Result;
 use cinnabar::web::{self, ServeArgs};
 
@@ -153,6 +154,26 @@ enum Command {
         #[arg(long = "allow-host", value_name = "NAME")]
         allow_hosts: Vec<String>,
     },
+    /// Check the installation: palette, assets, logs, loopback bind and the key file's mode.
+    /// Reports the key by presence, empty or missing, never by value. Exits 1 if a check fails.
+    Doctor {
+        /// The palette file the viewer loads
+        #[arg(long, default_value = "palettes/dusk-salvage.json")]
+        palette: PathBuf,
+        #[arg(long, value_name = "DIR", default_value = "assets")]
+        assets: PathBuf,
+        #[arg(long, value_name = "DIR", default_value = "data")]
+        logs: PathBuf,
+        /// The address the viewer binds; checked to be loopback, and where --probe connects
+        #[arg(long, default_value = "127.0.0.1:8898")]
+        bind: String,
+        /// The env file to check for the key, instead of ~/Cinnabar/.env
+        #[arg(long, value_name = "FILE")]
+        env_file: Option<PathBuf>,
+        /// Ask a running viewer's /healthz instead of checking files (the container health check)
+        #[arg(long)]
+        probe: bool,
+    },
     /// Rebuild a canvas from a log alone and check it against what the log recorded
     Replay {
         #[arg(long)]
@@ -279,6 +300,22 @@ fn dispatch(command: Command) -> Result<ExitCode> {
             allow_hosts,
         })
         .map(|()| ExitCode::SUCCESS),
+        Command::Doctor {
+            palette,
+            assets,
+            logs,
+            bind,
+            env_file,
+            probe,
+        } => doctor::doctor(&DoctorArgs {
+            palette,
+            assets,
+            logs,
+            bind,
+            env_file,
+            probe,
+        })
+        .map(verdict),
         Command::Replay {
             log,
             palette,
