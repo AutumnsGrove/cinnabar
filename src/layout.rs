@@ -74,6 +74,7 @@ impl Layout {
     /// A hash of the layout, logged at the start of a sitting like the brief's (K20).
     pub fn hash(&self) -> String {
         // Struct fields serialise in declaration order, so this string is stable.
+        // The old name stays in the prefix on purpose (K54): existing logs hash with it.
         let canonical = serde_json::to_string(self).unwrap_or_default();
         sha256_hex(&[b"ochre-layout-v1\0", canonical.as_bytes()])
     }

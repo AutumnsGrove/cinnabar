@@ -118,6 +118,8 @@ impl Canvas {
     /// The canvas hash. It covers the size and every pixel and nothing else, so two canvases
     /// with the same hash are the same picture.
     pub fn hash(&self) -> String {
+        // The domain separator keeps the old name on purpose (K54): logs already on disk
+        // record hashes made with it, and replay recomputes them.
         sha256_hex(&[
             b"ochre-canvas-v1\0",
             &self.width.to_le_bytes(),

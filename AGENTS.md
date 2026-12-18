@@ -40,7 +40,7 @@ not exactly right there, everything after them is built on something that only a
 
 ## Teaching mode
 
-Ochre is Autumn's first Rust project, the way [`her-go`](https://github.com/AutumnsGrove/her-go) was how she learned Go.
+Cinnabar is Autumn's first Rust project, the way [`her-go`](https://github.com/AutumnsGrove/her-go) was how she learned Go.
 The code is the priority and the learning is the bonus, so **nothing here gates progress**: no quizzes, no withheld code,
 no waiting for an answer, no "I'll let you do this one" without also offering to do it.
 
@@ -95,7 +95,7 @@ standing arrangement for sandbox work, and it applies here until Autumn says oth
 **Driving the studio from a harness.** An LLM harness drives the studio through the skills in
 [`.agents/skills/`](.agents/skills/) (`.claude/skills` links to the same folder for Claude Code):
 
-- `ochre-sprite` — paint and publish one asset via a pixel-grid SVG and a scripted sitting.
+- `cinnabar-sprite` — paint and publish one asset via a pixel-grid SVG and a scripted sitting.
 - `claude-painter` — hand the drawing to Claude Code's Opus with `claude -p`, then `--resume`.
 
 The SVG printer they use is [`tools/sprite_from_svg.py`](tools/sprite_from_svg.py). It is a medium's

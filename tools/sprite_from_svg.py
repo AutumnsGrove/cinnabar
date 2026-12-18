@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check, preview, or turn a pixel-grid SVG into an Ochre scripted sitting. Standard library only.
+"""Check, preview, or turn a pixel-grid SVG into an Cinnabar scripted sitting. Standard library only.
 
     python3 tools/sprite_from_svg.py validate titan.svg --size 32x40
     python3 tools/sprite_from_svg.py preview  titan.svg --size 32x40 --out sittings/titan-01
@@ -11,7 +11,7 @@ Why this exists
 Milestone 2's model provider is not built yet, but an LLM harness (pi, Claude Code, ...) can paint a
 sprite itself in a medium it is good at: an SVG constrained to the pixel grid. This tool is the
 medium's printer, not an artist. It translates integer `<rect>`s in palette hexes into pixels and
-into the `rect` calls of a scripted sitting, so the result goes through Ochre's log, gate and
+into the `rect` calls of a scripted sitting, so the result goes through Cinnabar's log, gate and
 publish like anything else.
 
 It refuses instead of tidying: a fractional coordinate, a stroke, a path, a gradient or a colour
@@ -52,7 +52,7 @@ def hex_to_rgb(value):
 
 
 def luminance(hex_value):
-    """Same integer formula as src/palette.rs, so a preview's ground matches Ochre's frame."""
+    """Same integer formula as src/palette.rs, so a preview's ground matches Cinnabar's frame."""
     r, g, b = hex_to_rgb(hex_value)
     return (2126 * r + 7152 * g + 722 * b + 5000) // 10000
 
@@ -421,7 +421,7 @@ def main():
     p.add_argument("--zoom", type=int, default=8, help="zoom magnification (default: 8)")
     p.add_argument("--frame-scale", type=int, default=3, help="magnification of the viewing frame (default: 3)")
 
-    p = sub.add_parser("script", help="emit an Ochre scripted sitting JSON for this SVG")
+    p = sub.add_parser("script", help="emit an Cinnabar scripted sitting JSON for this SVG")
     common(p)
     p.add_argument("--sitting", required=True, help="sitting id (letters, digits, - _ .)")
     p.add_argument("--kind", required=True, choices=KINDS)

@@ -69,7 +69,7 @@ not.
 
 # Pixel craft
 
-The rules a painter works to before the gate sees anything. Ochre's gate checks arithmetic
+The rules a painter works to before the gate sees anything. Cinnabar's gate checks arithmetic
 (palette, size, shrink loss, contrast); these rules are about the drawing itself. They are
 distilled from the public pixel-art Agent Skills and Mopan's write-up listed at the bottom.
 

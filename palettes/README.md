@@ -4,9 +4,9 @@
 crate painted against this sheet (`assets/crate-01`) passed every check that applies to a prop, which is what K33 said
 would flip the status. Not one colour changed: version 2 to 3 and `PROPOSAL` to `final` are the only edits. Rig owns the
 canonical palette (`rig/palettes/dusk-salvage.json`) and this is a vendored copy, so Rig's copy needs the same two
-lines; Ochre does not edit Rig.
+lines; Cinnabar does not edit Rig.
 
-Ochre may run a sitting against a palette whose `status` is not `"final"`. The manifest records the palette name,
+Cinnabar may run a sitting against a palette whose `status` is not `"final"`. The manifest records the palette name,
 version and hash, so an asset painted against a proposal is identifiable as one: `assets/crate-01` and `assets/cart-01`
 say version 2, which was the proposal. That is the only place painting against a stand-in is acceptable, and it is
 acceptable only because it is recorded.
@@ -71,9 +71,9 @@ with nothing installed.
 
 ## Using it elsewhere
 
-The point of vendoring is that Ochre is not only for Rig. The file is plain JSON, and the exporters to write when
+The point of vendoring is that Cinnabar is not only for Rig. The file is plain JSON, and the exporters to write when
 something needs them are a hex list, JASC `.pal`, GIMP `.gpl` and a raw index table. Nothing in the format assumes
 Rig's engine, and nothing here should.
 
-**A change goes Rig → Ochre, never the other way.** Edit the canonical file, copy it here, bump the version, and the
+**A change goes Rig → Cinnabar, never the other way.** Edit the canonical file, copy it here, bump the version, and the
 manifest hash records which copy painted the asset.

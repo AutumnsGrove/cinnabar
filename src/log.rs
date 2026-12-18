@@ -368,7 +368,7 @@ mod tests {
     #[test]
     fn create_refuses_to_overwrite_an_existing_log() {
         let path =
-            std::env::temp_dir().join(format!("ochre-log-test-{}.jsonl", std::process::id()));
+            std::env::temp_dir().join(format!("cinnabar-log-test-{}.jsonl", std::process::id()));
         let _ = std::fs::remove_file(&path);
         LogWriter::create(&path, Clock::Fixed(0)).expect("first create works");
         let second = LogWriter::create(&path, Clock::Fixed(0));

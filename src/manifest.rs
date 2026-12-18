@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::gate::CheckResult;
 
-/// Who authored a drawing when a coding agent painted the pixel-grid SVG and Ochre's scripted
+/// Who authored a drawing when a coding agent painted the pixel-grid SVG and Cinnabar's scripted
 /// sitting applied it (K50, K51). Absent for a scripted sitting with no author recorded and for
 /// a sitting a model drove step by step — there the `model` field is the whole story.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

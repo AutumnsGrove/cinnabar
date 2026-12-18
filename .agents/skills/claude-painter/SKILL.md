@@ -42,13 +42,13 @@ claude -p --model opus --output-format json \
   (`jq -r .session_id reply.json > sid`). `.num_turns` and `.permission_denials` are useful when a
   write silently does not happen — always check the file exists.
 - For drawing keep the tool surface to `Read,Write`. Bash would let it script the drawing instead
-  of making pixel decisions (Ochre rule 4); grant it only when you mean it.
+  of making pixel decisions (Cinnabar rule 4); grant it only when you mean it.
 - `--output-format stream-json` exists for streaming; `--json-schema` can force a shape for
   non-drawing structured replies; `--max-budget-usd` bounds a call. Not exercised here.
 
 ## Show it what it made
 
-Claude Code's `Read` tool is multimodal. After rendering the drawing to PNG (for Ochre sprites:
+Claude Code's `Read` tool is multimodal. After rendering the drawing to PNG (for Cinnabar sprites:
 `python3 tools/sprite_from_svg.py preview …`), resume and tell it to read the images — zoom,
 true-size frame, and a lineup against existing assets if you have one. It describes accurately and
 its critique tends to be specific and right ("the two-panel hatch looks like a filing-cabinet
@@ -81,7 +81,7 @@ printf '%s' "Read /path/v1-zoom.png and /path/v1-frame.png. Critique it, then wr
   On the subscription this is quota, not dollars; the JSON's `total_cost_usd` is a list-price
   estimate, not a bill.
 - Think of it as a remote painter, not a subagent you give repo access. One job per session: draw,
-  look, revise; it does not run Ochre, publish assets or commit. You (or the `ochre-sprite` skill)
+  look, revise; it does not run Cinnabar, publish assets or commit. You (or the `cinnabar-sprite` skill)
   do that, and you look at the result yourself before trusting a claim of success.
 - Keep the medium constraints in every prompt: for pixel art, `viewBox="0 0 W H"`, integer `<rect>`
   only, palette hexes only, transparent background, no code generation.

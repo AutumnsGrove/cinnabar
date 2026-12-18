@@ -7,8 +7,8 @@ mod common;
 
 use std::fs;
 
+use cinnabar::log::Body;
 use common::*;
-use ochre::log::Body;
 
 /// A call for every painting tool, each chosen so it changes the canvas that `BASE` leaves.
 const EVERY_TOOL: &[(&str, &str)] = &[
@@ -643,7 +643,7 @@ fn a_sitting_id_cannot_escape_the_output_directory() {
 
 // --- publish, the manifest and the asset checks ------------------------------------------
 
-use ochre::manifest::Manifest;
+use cinnabar::manifest::Manifest;
 
 /// An asset sitting: a `kind`, a ground and a brief name, then the calls in one step.
 fn asset_sitting(id: &str, kind: &str, size: (u32, u32), extra: &str, calls: &[&str]) -> String {
@@ -691,7 +691,7 @@ fn manifest_of(dir: &std::path::Path, id: &str) -> Manifest {
     .unwrap()
 }
 
-fn check_results(log: &std::path::Path) -> Vec<ochre::gate::CheckResult> {
+fn check_results(log: &std::path::Path) -> Vec<cinnabar::gate::CheckResult> {
     events_of(log)
         .into_iter()
         .filter_map(|b| match b {
@@ -764,7 +764,7 @@ fn the_manifest_says_who_what_when_and_against_which_palette() {
         })
         .unwrap();
     // Whatever version the palette file says now; hard-coding it went stale when it became 3.
-    let on_disk = ochre::palette::Palette::load(std::path::Path::new(PALETTE)).unwrap();
+    let on_disk = cinnabar::palette::Palette::load(std::path::Path::new(PALETTE)).unwrap();
     assert_eq!(
         (m.palette.as_str(), m.palette_version),
         ("dusk-salvage", on_disk.version)
@@ -781,7 +781,7 @@ fn the_published_png_is_the_canvas_as_indexed_pixels() {
     let dir = scratch("m1-publish-png");
     let (ran, _, _) = run_script(&dir, "s", &good_crate("s-crate", "crate-01"), true);
     let png_path = dir.join("assets/crate-01/crate-01.png");
-    let canvas = ochre::assets::read_canvas(&png_path).unwrap();
+    let canvas = cinnabar::assets::read_canvas(&png_path).unwrap();
     assert_eq!(canvas.hash(), ran.field("canvas_hash"));
 
     // A real PNG, readable by anything: palette and transparency are in the file.
@@ -891,7 +891,8 @@ fn after_publishing_the_canvas_is_fixed_and_the_manifest_stays_true() {
         ]
     );
     // What was published is what the sitting ended with.
-    let published = ochre::assets::read_canvas(&dir.join("assets/crate-01/crate-01.png")).unwrap();
+    let published =
+        cinnabar::assets::read_canvas(&dir.join("assets/crate-01/crate-01.png")).unwrap();
     assert_eq!(published.hash(), ran.field("canvas_hash"));
 }
 
@@ -1029,7 +1030,7 @@ fn an_actor_is_checked_against_its_counterpart_and_a_clone_fails_c4() {
         &body("s-b", "actor-b", 8, r#","counterpart":"actor-a""#),
         true,
     );
-    let c4 = ochre::log::read_events(&fs::read_to_string(&log).unwrap())
+    let c4 = cinnabar::log::read_events(&fs::read_to_string(&log).unwrap())
         .unwrap()
         .into_iter()
         .filter_map(|e| match e.body {
@@ -1093,9 +1094,10 @@ fn each_committed_asset_is_exactly_what_its_script_paints() {
         let (ran, _, _) = run_script(&dir, "s", &script, true);
         assert_eq!(ran.code, 0, "{id}: {}{}", ran.stdout, ran.stderr);
 
-        let made = ochre::assets::read_canvas(&dir.join(format!("assets/{id}/{id}.png"))).unwrap();
+        let made =
+            cinnabar::assets::read_canvas(&dir.join(format!("assets/{id}/{id}.png"))).unwrap();
         let committed =
-            ochre::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
+            cinnabar::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
         assert_eq!(
             made.hash(),
             committed.hash(),
@@ -1142,7 +1144,8 @@ fn each_committed_manifest_is_complete_passed_every_check_and_names_its_script()
         );
 
         // The manifest describes the PNG it sits beside.
-        let png = ochre::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
+        let png =
+            cinnabar::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
         assert_eq!(
             (png.width(), png.height()),
             (manifest.w, manifest.h),
@@ -1154,7 +1157,8 @@ fn each_committed_manifest_is_complete_passed_every_check_and_names_its_script()
 #[test]
 fn the_crate_and_the_cart_are_the_sizes_the_plan_asked_for() {
     let size = |id: &str| {
-        let png = ochre::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
+        let png =
+            cinnabar::assets::read_canvas(&in_repo(&format!("assets/{id}/{id}.png"))).unwrap();
         (png.width(), png.height())
     };
     assert_eq!(size("crate-01"), (16, 16));
@@ -1168,7 +1172,7 @@ fn a_sitting_can_read_the_committed_library_and_finds_both() {
     let script_path = dir.join("s.json");
     fs::write(&script_path, script_reading_assets()).unwrap();
     let log = dir.join("l.jsonl");
-    let ran = ochre(&[
+    let ran = cinnabar(&[
         "run",
         "--script",
         s(&script_path),
@@ -1196,7 +1200,7 @@ fn replay_with(
     canvas_out: &std::path::Path,
     assets: &std::path::Path,
 ) -> Ran {
-    ochre(&[
+    cinnabar(&[
         "replay",
         "--log",
         s(log),
@@ -1225,7 +1229,7 @@ fn stamp_at(x: u32, y: u32, extra: &str) -> String {
 }
 
 /// A library with the crate in it, made by a real sitting, and that crate's canvas.
-fn library_with_crate(name: &str) -> (std::path::PathBuf, ochre::canvas::Canvas) {
+fn library_with_crate(name: &str) -> (std::path::PathBuf, cinnabar::canvas::Canvas) {
     let dir = scratch(name);
     // A crate with its four corners knocked out, as the real one has, so stamping has
     // transparent pixels to leave alone.
@@ -1250,12 +1254,12 @@ fn library_with_crate(name: &str) -> (std::path::PathBuf, ochre::canvas::Canvas)
     let (made, _, _) = run_script(&dir, "maker", &cornered, true);
     assert_eq!(made.code, 0, "{}{}", made.stdout, made.stderr);
     let crate_canvas =
-        ochre::assets::read_canvas(&dir.join("assets/crate-01/crate-01.png")).unwrap();
+        cinnabar::assets::read_canvas(&dir.join("assets/crate-01/crate-01.png")).unwrap();
     (dir, crate_canvas)
 }
 
-fn canvas_at(path: &std::path::Path) -> ochre::canvas::Canvas {
-    ochre::canvas::Canvas::from_json(&fs::read_to_string(path).unwrap()).unwrap()
+fn canvas_at(path: &std::path::Path) -> cinnabar::canvas::Canvas {
+    cinnabar::canvas::Canvas::from_json(&fs::read_to_string(path).unwrap()).unwrap()
 }
 
 #[test]
@@ -1283,11 +1287,11 @@ fn a_stamp_places_the_published_sprite_and_keeps_its_transparent_corners() {
         );
     }
     // The crate's corners are transparent, so they stayed empty instead of becoming a box.
-    assert_eq!(krate.get(0, 0), Some(ochre::canvas::EMPTY));
-    assert_eq!(canvas.get(4, 4), Some(ochre::canvas::EMPTY));
+    assert_eq!(krate.get(0, 0), Some(cinnabar::canvas::EMPTY));
+    assert_eq!(canvas.get(4, 4), Some(cinnabar::canvas::EMPTY));
     assert_eq!(
         canvas.get(0, 0),
-        Some(ochre::canvas::EMPTY),
+        Some(cinnabar::canvas::EMPTY),
         "nothing outside the stamps"
     );
 }
@@ -1338,7 +1342,7 @@ fn replay_rebuilds_a_stamped_canvas_from_the_log_and_the_library() {
     assert_eq!(again.field("canvas_hash"), ran.field("canvas_hash"));
 
     // The log says which source it copied, by hash.
-    let hashes: Vec<String> = ochre::log::read_events(&fs::read_to_string(&log).unwrap())
+    let hashes: Vec<String> = cinnabar::log::read_events(&fs::read_to_string(&log).unwrap())
         .unwrap()
         .into_iter()
         .filter_map(|e| match e.body {

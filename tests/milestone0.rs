@@ -1,6 +1,6 @@
 //! Milestone 0's acceptance, from `docs/PLAN.md`, driven through the built binary.
 //!
-//! Each test runs `ochre` as a user would and reads what it printed and wrote. None of them
+//! Each test runs `cinnabar` as a user would and reads what it printed and wrote. None of them
 //! trusts the library's own idea of success: determinism is byte equality of two log files,
 //! replay is a hash from a separate process, and the gate is shown failing on a real file.
 
@@ -9,8 +9,8 @@ mod common;
 use std::fs;
 use std::path::Path;
 
+use cinnabar::log::Body;
 use common::*;
-use ochre::log::Body;
 
 // --- 1. Determinism ---------------------------------------------------------------------
 
@@ -227,7 +227,7 @@ fn one_off_palette_pixel_fails_the_gate_with_c1() {
     // Index 200 is not one of the palette's 58 colours, and is not the empty marker (255).
     fs::write(&broken, canvas_json(&[0, 1, 200, 255])).unwrap();
 
-    let ran = ochre(&["gate", "--canvas", s(&broken), "--palette", PALETTE]);
+    let ran = cinnabar(&["gate", "--canvas", s(&broken), "--palette", PALETTE]);
     assert_eq!(ran.code, 1);
     assert!(
         ran.stdout.contains("C1 palette conformance: FAIL (1)"),
@@ -243,7 +243,7 @@ fn a_clean_canvas_passes_the_same_gate() {
     let clean = dir.join("clean.json");
     fs::write(&clean, canvas_json(&[0, 1, 57, 255])).unwrap();
 
-    let ran = ochre(&["gate", "--canvas", s(&clean), "--palette", PALETTE]);
+    let ran = cinnabar(&["gate", "--canvas", s(&clean), "--palette", PALETTE]);
     assert_eq!(ran.code, 0, "{}", ran.stdout);
     assert_eq!(ran.field("passed"), "true");
 }
@@ -362,7 +362,7 @@ fn gate_with_layout(dir: &Path, canvas: &str, top: &str) -> Ran {
     let (canvas_path, layout_path) = (dir.join("canvas.json"), dir.join("layout.json"));
     fs::write(&canvas_path, canvas).unwrap();
     fs::write(&layout_path, layout_json(top)).unwrap();
-    ochre(&[
+    cinnabar(&[
         "gate",
         "--canvas",
         s(&canvas_path),
@@ -427,7 +427,7 @@ fn a_layout_that_does_not_fit_the_canvas_is_an_error_not_a_pass() {
     fs::write(&canvas, canvas_json(&[0, 1, 2, 3])).unwrap();
     // Three mask rows for a canvas that is two tall.
     fs::write(&layout, r#"{"doors":[],"walkable":["..","..",".."]}"#).unwrap();
-    let ran = ochre(&[
+    let ran = cinnabar(&[
         "gate",
         "--canvas",
         s(&canvas),

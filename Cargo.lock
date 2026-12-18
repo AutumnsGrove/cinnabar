@@ -216,6 +216,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cinnabar"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "clap",
+ "png",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
 name = "clap"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -824,20 +838,6 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "ochre"
-version = "0.1.0"
-dependencies = [
- "axum",
- "clap",
- "png",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
 ]
 
 [[package]]

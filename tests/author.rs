@@ -1,4 +1,4 @@
-//! `ochre author`: the Claude Code authoring route, driven offline with a fake `claude` and a
+//! `cinnabar author`: the Claude Code authoring route, driven offline with a fake `claude` and a
 //! fake printer — no network, no subscription, no python — plus one test that drives the real
 //! SVG printer so its flags are checked.
 
@@ -10,12 +10,12 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use common::{PALETTE, PERSONAS, ochre as ochre_bin, scratch};
-use ochre::author::{self, AuthorArgs, Claude, Medium, SpriteFromSvg};
-use ochre::error::Result;
-use ochre::log::{Body, read_events};
-use ochre::manifest::{Author, Manifest};
-use ochre::sitting::Definition;
+use cinnabar::author::{self, AuthorArgs, Claude, Medium, SpriteFromSvg};
+use cinnabar::error::Result;
+use cinnabar::log::{Body, read_events};
+use cinnabar::manifest::{Author, Manifest};
+use cinnabar::sitting::Definition;
+use common::{PALETTE, PERSONAS, cinnabar as cinnabar_bin, scratch};
 
 const SITTING: &str = "s-author-test";
 const ASSET: &str = "author-crate";
@@ -184,7 +184,7 @@ fn the_author_loop_paints_revises_and_records_the_real_model_session_and_cost() 
         "viewBox=\"0 0 16 16\"",
         "v1.svg",
         "Do not use Bash",
-        ".agents/skills/ochre-sprite/SKILL.md",
+        ".agents/skills/cinnabar-sprite/SKILL.md",
         "references/pixel-craft.md",
         "personas/sprite-painter.md",
     ] {
@@ -474,7 +474,7 @@ fn the_command_refuses_an_unknown_harness_and_a_taken_asset_name() {
     )
     .unwrap();
 
-    let ran = ochre_bin(&[
+    let ran = cinnabar_bin(&[
         "author",
         "--with",
         "nobody",
@@ -492,7 +492,7 @@ fn the_command_refuses_an_unknown_harness_and_a_taken_asset_name() {
 
     // An asset already in the library is refused before claude is ever called.
     fs::create_dir_all(dir.join("assets").join(ASSET)).unwrap();
-    let ran = ochre_bin(&[
+    let ran = cinnabar_bin(&[
         "author",
         "--sitting",
         sitting.to_str().unwrap(),

@@ -128,7 +128,7 @@ def render(assets, palette):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ochre — assets</title>
+<title>Cinnabar — assets</title>
 <style>
   :root {{
     --night: #0B0E14; --deep: #151A24; --shadow: #232A38; --cool: #333D4E;
@@ -174,7 +174,7 @@ def render(assets, palette):
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Ochre assets</h1>
+    <h1>Cinnabar assets</h1>
     <div class="sub"><b>{esc(palette_name)}</b> v{esc(palette_version)}<br>
     {count} published · {passed} passing the gate · {esc(date)}<br>
     models: {esc(", ".join(models))}</div>

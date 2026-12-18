@@ -61,7 +61,7 @@ impl Viewer {
     }
 }
 
-/// The host name without its port: `[::1]:8898` → `[::1]`, `ochre.ts.net:8898` → `ochre.ts.net`.
+/// The host name without its port: `[::1]:8898` → `[::1]`, `cinnabar.ts.net:8898` → `cinnabar.ts.net`.
 fn host_name(host: &str) -> &str {
     let host = host.trim();
     if let Some(rest) = host.strip_prefix('[') {
@@ -251,7 +251,7 @@ async fn sitting(
 
 fn not_found(message: &str) -> Response {
     let body = page(
-        "Ochre — not found",
+        "Cinnabar — not found",
         &format!(
             "<header class=\"top\"><h1>not found</h1></header><p class=\"kv\">{}</p><p><a href=\"/\">back to the assets</a></p>",
             esc(message)
@@ -489,7 +489,7 @@ fn gallery_page(viewer: &Viewer, manifests: &[Manifest]) -> String {
     }
 
     let body = format!(
-        "<header class=\"top\">\n<h1>Ochre assets</h1>\n\
+        "<header class=\"top\">\n<h1>Cinnabar assets</h1>\n\
          <div class=\"sub\"><b>{palette} v{version}</b><br>{count} published · {passing} passing the gate · {date}<br>\
          models: {models}</div>\n</header>\n{nav}\n\
          <section class=\"lineup\"><h2>All together, 4× on the ground</h2><div class=\"row\">{lineup}</div></section>\n\
@@ -501,7 +501,7 @@ fn gallery_page(viewer: &Viewer, manifests: &[Manifest]) -> String {
         version = viewer.palette.version,
         models = esc(&models.join(", ")),
     );
-    page("Ochre — assets", &body)
+    page("Cinnabar — assets", &body)
 }
 
 fn asset_html(viewer: &Viewer, m: &Manifest) -> String {
@@ -600,7 +600,7 @@ fn asset_html(viewer: &Viewer, m: &Manifest) -> String {
         bh = m.h * scale,
         manifest_json = esc(&manifest_json),
     );
-    page(&format!("Ochre — {}", m.id), &body)
+    page(&format!("Cinnabar — {}", m.id), &body)
 }
 
 /// One row of the sittings index, read from the log's own events.
@@ -705,7 +705,7 @@ fn sittings_page(viewer: &Viewer, rows: &[LogRow]) -> String {
         if rows.len() == 1 { "" } else { "s" },
         esc(&viewer.logs.display().to_string()),
     );
-    page("Ochre — sittings", &body)
+    page("Cinnabar — sittings", &body)
 }
 
 /// A readable one-line description of an event, for the log tail.
@@ -970,7 +970,7 @@ fn sitting_page(viewer: &Viewer, name: &str, events: &[Event], lines: usize) -> 
         file = esc(&format!("{name}.jsonl")),
         raw = esc(&raw),
     );
-    page(&format!("Ochre — {name}"), &body)
+    page(&format!("Cinnabar — {name}"), &body)
 }
 
 const CSS: &str = r#"
@@ -1047,7 +1047,10 @@ mod tests {
         assert_eq!(host_name("localhost:8898"), "localhost");
         assert_eq!(host_name("127.0.0.1"), "127.0.0.1");
         assert_eq!(host_name("[::1]:8898"), "[::1]");
-        assert_eq!(host_name("ochre.example.ts.net"), "ochre.example.ts.net");
+        assert_eq!(
+            host_name("cinnabar.example.ts.net"),
+            "cinnabar.example.ts.net"
+        );
         assert_eq!(host_name(""), "");
     }
 
@@ -1057,13 +1060,13 @@ mod tests {
             PathBuf::from("assets"),
             PathBuf::from("data"),
             Palette::load(std::path::Path::new("palettes/dusk-salvage.json")).unwrap(),
-            vec!["ochre.example.ts.net".into()],
+            vec!["cinnabar.example.ts.net".into()],
         );
         assert!(viewer.host_allowed("localhost:8898"));
         assert!(viewer.host_allowed("127.0.0.1:8898"));
         assert!(viewer.host_allowed("[::1]:8898"));
-        assert!(viewer.host_allowed("ochre.example.ts.net"));
-        assert!(viewer.host_allowed("OCHRE.EXAMPLE.TS.NET:443"));
+        assert!(viewer.host_allowed("cinnabar.example.ts.net"));
+        assert!(viewer.host_allowed("CINNABAR.EXAMPLE.TS.NET:443"));
         assert!(!viewer.host_allowed("evil.example"));
         assert!(!viewer.host_allowed(""));
         assert!(!viewer.host_allowed("localhost.evil.example"));

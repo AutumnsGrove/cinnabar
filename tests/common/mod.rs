@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use ochre::log::{Body, read_events};
+use cinnabar::log::{Body, read_events};
 
 pub const PALETTE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/palettes/dusk-salvage.json");
 pub const PERSONAS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/personas");
@@ -31,11 +31,11 @@ impl Ran {
     }
 }
 
-pub fn ochre(args: &[&str]) -> Ran {
-    let out = Command::new(env!("CARGO_BIN_EXE_ochre"))
+pub fn cinnabar(args: &[&str]) -> Ran {
+    let out = Command::new(env!("CARGO_BIN_EXE_cinnabar"))
         .args(args)
         .output()
-        .expect("the ochre binary should run");
+        .expect("the cinnabar binary should run");
     Ran {
         code: out.status.code().expect("exited normally"),
         stdout: String::from_utf8(out.stdout).unwrap(),
@@ -44,7 +44,7 @@ pub fn ochre(args: &[&str]) -> Ran {
 }
 
 pub fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ochre-it-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("cinnabar-it-{}-{name}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir
@@ -82,11 +82,11 @@ pub fn run_script(dir: &Path, name: &str, script: &str, fixed: bool) -> (Ran, Pa
     if fixed {
         args.extend(["--fixed-clock", "0"]);
     }
-    (ochre(&args), log, canvas)
+    (cinnabar(&args), log, canvas)
 }
 
 pub fn replay(log: &Path, canvas_out: &Path) -> Ran {
-    ochre(&[
+    cinnabar(&[
         "replay",
         "--log",
         s(log),
@@ -148,7 +148,7 @@ pub fn decode_png(path: &Path) -> (u32, u32, Vec<u8>) {
 
 /// The RGB of a palette colour, read from the vendored palette file.
 pub fn rgb_of(colour: &str) -> [u8; 3] {
-    let palette = ochre::palette::Palette::load(std::path::Path::new(PALETTE)).unwrap();
+    let palette = cinnabar::palette::Palette::load(std::path::Path::new(PALETTE)).unwrap();
     let index = palette.index_of(colour).expect("a colour in the palette");
     palette.colour(index).unwrap().rgb
 }

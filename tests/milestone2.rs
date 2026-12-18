@@ -11,14 +11,14 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
+use cinnabar::error::Result;
+use cinnabar::hash::sha256_hex;
+use cinnabar::log::{Body, Clock, LogWriter, read_events};
+use cinnabar::manifest::Manifest;
+use cinnabar::painter::{Observation, Painter, RawCall, Reply, Turn, Usage};
+use cinnabar::palette::Palette;
+use cinnabar::sitting::{self, Definition, Options};
 use common::{PALETTE, PERSONAS, scratch};
-use ochre::error::Result;
-use ochre::hash::sha256_hex;
-use ochre::log::{Body, Clock, LogWriter, read_events};
-use ochre::manifest::Manifest;
-use ochre::painter::{Observation, Painter, RawCall, Reply, Turn, Usage};
-use ochre::palette::Palette;
-use ochre::sitting::{self, Definition, Options};
 
 /// A painter that records every turn it is given and replays canned replies.
 struct Recorder {
@@ -283,8 +283,8 @@ fn a_missing_persona_file_stops_the_sitting_before_anything_is_logged() {
 #[test]
 fn a_scripted_sitting_still_replays_and_records_the_same_prompt_hash() {
     // The model-free half must not change what ScriptedPainter does: same script, same log.
-    use ochre::painter::ScriptedPainter;
-    use ochre::sitting::Script;
+    use cinnabar::painter::ScriptedPainter;
+    use cinnabar::sitting::Script;
 
     let dir = scratch("m2-scripted");
     let script: Script = Script::from_json(

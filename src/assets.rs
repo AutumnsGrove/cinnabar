@@ -238,7 +238,8 @@ mod tests {
     }
 
     fn library(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("ochre-assets-{}-{name}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("cinnabar-assets-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }

@@ -1,4 +1,4 @@
-//! The `ochre` binary. Thin on purpose: parse arguments, call a function, map the result to an
+//! The `cinnabar` binary. Thin on purpose: parse arguments, call a function, map the result to an
 //! exit code. Nothing outside this file calls `process::exit`.
 
 use std::path::PathBuf;
@@ -6,10 +6,10 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 
-use ochre::author::{self, AuthorArgs};
-use ochre::commands::{self, GateArgs, PaintArgs, ReplayArgs, RunArgs};
-use ochre::error::Result;
-use ochre::web::{self, ServeArgs};
+use cinnabar::author::{self, AuthorArgs};
+use cinnabar::commands::{self, GateArgs, PaintArgs, ReplayArgs, RunArgs};
+use cinnabar::error::Result;
+use cinnabar::web::{self, ServeArgs};
 
 #[derive(Parser)]
 #[command(
@@ -50,7 +50,7 @@ enum Command {
         assets: PathBuf,
     },
     /// Run a sitting with the OpenCode Go model provider (DeepSeek V4.1 Flash by default).
-    /// Reads OPENCODE_GO_API_KEY from the environment or from ~/Ochre/.env (mode 0600).
+    /// Reads OPENCODE_GO_API_KEY from the environment or from ~/Cinnabar/.env (mode 0600).
     Paint {
         /// The sitting definition (JSON), the same fields as a script without `steps`
         #[arg(long)]
@@ -78,11 +78,11 @@ enum Command {
         /// The API root for the OpenAI-compatible Chat Completions endpoint
         #[arg(long, default_value = "https://opencode.ai/inference/go/openai/v1")]
         base_url: String,
-        /// The env file holding OPENCODE_GO_API_KEY (default: the environment, then ~/Ochre/.env)
+        /// The env file holding OPENCODE_GO_API_KEY (default: the environment, then ~/Cinnabar/.env)
         #[arg(long, value_name = "FILE")]
         env_file: Option<PathBuf>,
     },
-    /// Let Claude Code headless paint the pixel-grid SVG, then run Ochre's own scripted sitting,
+    /// Let Claude Code headless paint the pixel-grid SVG, then run Cinnabar's own scripted sitting,
     /// gate and publish. Runs on the MacBook (K50); needs `claude` logged in. Exits 1 if the gate fails.
     Author {
         /// Which authoring harness to drive
@@ -308,7 +308,7 @@ fn main() -> ExitCode {
     match dispatch(Cli::parse().command) {
         Ok(code) => code,
         Err(error) => {
-            eprintln!("ochre: {error}");
+            eprintln!("cinnabar: {error}");
             ExitCode::from(2)
         }
     }

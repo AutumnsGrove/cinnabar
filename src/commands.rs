@@ -72,7 +72,7 @@ pub struct PaintArgs {
     pub model: String,
     pub base_url: String,
     /// The env file holding OPENCODE_GO_API_KEY. `None` means the process environment, then
-    /// `~/Ochre/.env`.
+    /// `~/Cinnabar/.env`.
     pub env_file: Option<PathBuf>,
 }
 

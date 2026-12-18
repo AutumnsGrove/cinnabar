@@ -18,7 +18,7 @@ use crate::painter::{Painter, RawCall, Reply, Turn, Usage};
 use crate::tools;
 
 /// The environment variable that holds the OpenCode Go API key. The same name is used in
-/// `~/Ochre/.env` (mode 0600, placed by Autumn) and in the container's environment.
+/// `~/Cinnabar/.env` (mode 0600, placed by Autumn) and in the container's environment.
 pub const KEY_VAR: &str = "OPENCODE_GO_API_KEY";
 
 /// The Go endpoint for DeepSeek V4.1 Flash, from the OpenCode Console's model list.
@@ -46,11 +46,11 @@ fn retry_delay(attempt: u32) -> Duration {
 
 /// Where the key lives when it is not already in the process environment.
 pub fn default_env_file() -> Option<PathBuf> {
-    std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Ochre").join(".env"))
+    std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Cinnabar").join(".env"))
 }
 
 /// Read the API key without ever printing or logging it. The process environment wins, then the
-/// env file (default `~/Ochre/.env`, which must not be readable by group or other).
+/// env file (default `~/Cinnabar/.env`, which must not be readable by group or other).
 pub fn load_key(env_file: Option<&Path>) -> Result<String> {
     if let Ok(key) = std::env::var(KEY_VAR) {
         let key = key.trim().to_string();
@@ -60,7 +60,7 @@ pub fn load_key(env_file: Option<&Path>) -> Result<String> {
     }
     let Some(path) = env_file.map(Path::to_path_buf).or_else(default_env_file) else {
         return Err(Error::Provider(format!(
-            "no {KEY_VAR} is set and there is no home directory to find ~/Ochre/.env in"
+            "no {KEY_VAR} is set and there is no home directory to find ~/Cinnabar/.env in"
         )));
     };
     let text = std::fs::read_to_string(&path).map_err(|e| {
@@ -161,13 +161,13 @@ impl OpenCodeGo {
             // A plain reqwest client sends no User-Agent, and OpenCode's edge answers that
             // with a Cloudflare 1010 rather than a 401. Named, and carrying no key or version
             // of the secret.
-            .user_agent(concat!("ochre/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("cinnabar/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|e| Error::Provider(format!("cannot build the HTTP client: {e}")))?;
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
-        let session = format!("ochre-{}-{nanos:x}", std::process::id());
+        let session = format!("cinnabar-{}-{nanos:x}", std::process::id());
         Ok(OpenCodeGo {
             runtime,
             client,
@@ -613,7 +613,7 @@ mod tests {
 
     #[test]
     fn the_env_file_is_parsed_for_its_key_and_checked_for_mode_0600() {
-        let dir = std::env::temp_dir().join(format!("ochre-provider-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("cinnabar-provider-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(".env");

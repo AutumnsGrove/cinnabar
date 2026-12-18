@@ -1,9 +1,9 @@
-//! `ochre author`: a coding agent paints the pixel-grid SVG, then Ochre's own scripted sitting
+//! `cinnabar author`: a coding agent paints the pixel-grid SVG, then Cinnabar's own scripted sitting
 //! applies it and the gate decides (K50, K51).
 //!
 //! This is not a `Painter`. `claude -p` is one call per drawing pass, not one per tool call: it
-//! paints a whole SVG, reads its own render and revises it, and Ochre then prints the final SVG
-//! into scripted `rect` calls — so the log, replay and gate stay Ochre's real ones. The harness
+//! paints a whole SVG, reads its own render and revises it, and Cinnabar then prints the final SVG
+//! into scripted `rect` calls — so the log, replay and gate stay Cinnabar's real ones. The harness
 //! gets `Read` and `Write` only, no `Bash`, so the model makes every pixel decision (rule 4).
 //!
 //! The harness is her Claude Code subscription, so this runs on the MacBook and never on the
@@ -30,8 +30,8 @@ use crate::sitting::Definition;
 pub const DEFAULT_ROUNDS: u32 = 2;
 
 /// The skill files the painter is told to read, relative to the repo root the command runs in.
-const SKILL: &str = ".agents/skills/ochre-sprite/SKILL.md";
-const CRAFT: &str = ".agents/skills/ochre-sprite/references/pixel-craft.md";
+const SKILL: &str = ".agents/skills/cinnabar-sprite/SKILL.md";
+const CRAFT: &str = ".agents/skills/cinnabar-sprite/references/pixel-craft.md";
 
 pub struct AuthorArgs {
     /// Which authoring harness to drive. Only `claude-code` is built.
@@ -60,13 +60,13 @@ pub struct AuthorArgs {
     pub claude_bin: String,
 }
 
-/// The model `ochre author` asks for when `--model` is not given: Sonnet for an actor, Haiku
+/// The model `cinnabar author` asks for when `--model` is not given: Sonnet for an actor, Haiku
 /// for everything else (K51).
 pub fn default_model(kind: &str) -> &'static str {
     if kind == "actor" { "sonnet" } else { "haiku" }
 }
 
-/// What `ochre author` produced, for printing and for tests.
+/// What `cinnabar author` produced, for printing and for tests.
 pub struct Authored {
     pub author: Author,
     pub svg: PathBuf,
@@ -482,7 +482,7 @@ pub fn author_with(
     }
     write_text(&script_path, &script_text)?;
 
-    // The sitting itself is the same run `ochre run` does: Ochre's real log, gate and publish.
+    // The sitting itself is the same run `cinnabar run` does: Cinnabar's real log, gate and publish.
     let passed = commands::run(&RunArgs {
         script: script_path.clone(),
         palette: args.palette.clone(),
@@ -547,7 +547,7 @@ fn blockout_prompt(args: &AuthorArgs, definition: &Definition, kind: &str, work:
     let v1 = work.join("v1.svg");
     let v2 = work.join("v2.svg");
     let mut text = format!(
-        "You are painting one Ochre sprite asset, using the ochre-sprite skill. Work from the Ochre repo root (the current directory). Before drawing, read these files in this order:\n\
+        "You are painting one Cinnabar sprite asset, using the cinnabar-sprite skill. Work from the Cinnabar repo root (the current directory). Before drawing, read these files in this order:\n\
          1. `{SKILL}`\n\
          2. `{persona}`\n\
          3. `{palette}` (never edit it)\n\
@@ -578,7 +578,7 @@ fn blockout_prompt(args: &AuthorArgs, definition: &Definition, kind: &str, work:
          - `fill` is an exact hex from `{palette}`; transparent pixels are simply no rect\n\
          - no `<path>`, `<polygon>`, `<circle>`, `<ellipse>`, `<g>`, `<style>`, text or images; no transform, opacity, stroke, fill-opacity, rx/ry, gradients or filters\n\
          - straight top-down view; one light source, top-left unless the brief says otherwise\n\
-         - Do not use Bash and do not write code to generate pixels; you make every pixel decision (Ochre rule 4).\n\n\
+         - Do not use Bash and do not write code to generate pixels; you make every pixel decision (Cinnabar rule 4).\n\n\
          This first pass is a blockout, not the deliverable: write it to `{v1}`. I will render the 8× zoom and the true-size frame on the ground to PNG, then resume this session so you can read them, critique against the craft checklist, and write a revised `{v2}`. Keep v1 untouched.\n\n\
          Reply with one short line: what you're unsure about.\n",
         palette = args.palette.display(),

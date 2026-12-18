@@ -1,6 +1,6 @@
 # Rust notes
 
-Reference notes for the person directing this project, not a gate. They exist because Ochre is Autumn's first real Rust
+Reference notes for the person directing this project, not a gate. They exist because Cinnabar is Autumn's first real Rust
 project: read a section when it becomes relevant, skip the rest, and nothing here blocks a milestone.
 
 If a note and the compiler disagree, the compiler wins and this file gets fixed in the same commit.
@@ -239,7 +239,7 @@ Reference, not a checklist. Each of these is in `src/` now, so you can read the 
   Python-trained instinct is right and C's is not.
 - **`#[serde(deny_unknown_fields)]`.** On each tool's argument struct, so `{"colour": "rust"}` is refused instead of
   silently dropped. A default that hides a typo would paint a different picture from the one the painter meant.
-- **`std::process::Command` instead of a subprocess crate.** `ochre author` shells out to `claude -p` and to
+- **`std::process::Command` instead of a subprocess crate.** `cinnabar author` shells out to `claude -p` and to
   `python3 tools/sprite_from_svg.py`, which is `Command::new(...)`, args, piped stdin, `wait_with_output()` — the
   standard library already covers it, so there is no `duct` or `xshell` dependency (section 3 stays the crate list).
   The gotcha: write the prompt to `child.stdin.take()`, then let that handle drop **before** `wait_with_output()`.

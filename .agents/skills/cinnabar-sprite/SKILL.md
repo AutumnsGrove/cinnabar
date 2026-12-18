@@ -1,26 +1,26 @@
 ---
-name: ochre-sprite
+name: cinnabar-sprite
 description: >
-  Paint, preview, gate and publish one sprite asset with Ochre (palette, pixel-grid SVG, scripted
+  Paint, preview, gate and publish one sprite asset with Cinnabar (palette, pixel-grid SVG, scripted
   sittings) from an LLM harness. Use when asked to make a game sprite, prop, actor, structure or
-  icon for Rig/Ochre, or to drive Ochre's sprite room from pi, Claude Code or another harness.
+  icon for Rig/Cinnabar, or to drive Cinnabar's sprite room from pi, Claude Code or another harness.
 license: MIT
 ---
 
-# Ochre sprite
+# Cinnabar sprite
 
-Ochre is the asset studio for Rig: one palette, one pixel density, a log that replays and an
+Cinnabar is the asset studio for Rig: one palette, one pixel density, a log that replays and an
 arithmetic gate. This skill drives it from any harness that can run shell commands, write files and
-**look at PNG images**. You are the painter. The harness does the looking and the deciding; Ochre
+**look at PNG images**. You are the painter. The harness does the looking and the deciding; Cinnabar
 keeps the palette, the record and the gate.
 
-Ochre's own rules still bind you: read `RULES.md` and `AGENTS.md` first if you are working in the
+Cinnabar's own rules still bind you: read `RULES.md` and `AGENTS.md` first if you are working in the
 repo. The load-bearing ones here are **no tool computes the result** (rule 4) and **a passing gate
 is not the verdict** (rules 6–7) — she judges the picture.
 
 ## 1. Read before drawing
 
-In this order, from the Ochre repo root:
+In this order, from the Cinnabar repo root:
 
 1. `personas/sprite-painter.md` — the standard: one small object, every pixel a decision, reads at
    game scale, "less digital, more bad painter".
@@ -111,12 +111,12 @@ journal note. For an actor, pass `--counterpart <asset-id>` to run C4 against an
 actor (the other body must already be in `assets/`). Never reuse an asset id: a published name is
 taken for good and the canvas is fixed once published (K39). A revised asset is a new id.
 
-## 4. Run it through Ochre
+## 4. Run it through Cinnabar
 
 ```sh
-cargo build                       # only if target/debug/ochre does not exist yet
+cargo build                       # only if target/debug/cinnabar does not exist yet
 mkdir -p data
-./target/debug/ochre run --script scripts/<asset-id>.json \
+./target/debug/cinnabar run --script scripts/<asset-id>.json \
   --palette palettes/dusk-salvage.json \
   --log data/<sitting>.jsonl --out out --assets assets
 ```
@@ -134,7 +134,7 @@ mkdir -p data
 - Replay is the proof the record is true:
 
 ```sh
-./target/debug/ochre replay --log data/<sitting>.jsonl --palette palettes/dusk-salvage.json
+./target/debug/cinnabar replay --log data/<sitting>.jsonl --palette palettes/dusk-salvage.json
 ```
 
 ## 5. Report, and let her judge
@@ -144,11 +144,11 @@ where the SVG/script/log/preview live, and what you think is weakest. Quote her 
 one for her. If she wants changes after publish, make a **new** asset id and sitting; never edit a
 published PNG or manifest by hand.
 
-If you are working in the Ochre repo itself (not just using it): commit in small Conventional
+If you are working in the Cinnabar repo itself (not just using it): commit in small Conventional
 Commits as `Autumn Brown <autumn@grove.place>`, straight to `main`. `scripts/<asset-id>.json` and
 `assets/<asset-id>/` are committed; `out/`, `data/`, `sittings/` and `target/` are gitignored.
 `manifest.json` says `"model": "scripted"` when you run the sitting by hand, because the authoring harness is not
-recorded in Ochre's log on that route. **Prefer `ochre author --with claude-code`** when you are at a shell: it
+recorded in Cinnabar's log on that route. **Prefer `cinnabar author --with claude-code`** when you are at a shell: it
 drives `claude -p` through these same prompts and files, then prints the sitting, gates and publishes, and records
 the real model, session id, revision rounds and list-price cost in the manifest and log (K51). Say which route made
 an asset if provenance matters.

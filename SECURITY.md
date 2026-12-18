@@ -1,12 +1,12 @@
 # Security
 
-Ochre is a single-user tool that runs on one box at home, reached over a private mesh network. There are no accounts,
+Cinnabar is a single-user tool that runs on one box at home, reached over a private mesh network. There are no accounts,
 no session cookies and no third-party scripts. That is the design, not an oversight, and it shapes what a security
 report can be about.
 
 ## Reporting privately
 
-**Use [GitHub's private vulnerability reporting](https://github.com/AutumnsGrove/ochre/security/advisories/new)** on
+**Use [GitHub's private vulnerability reporting](https://github.com/AutumnsGrove/cinnabar/security/advisories/new)** on
 this repository. If that is unavailable, write to <autumn@grove.place>.
 
 Please do not open a public issue for a vulnerability, and do not include a working key, a real sitting log or a copy of
@@ -20,7 +20,7 @@ in the changelog unless you would rather not be named.
 
 | Asset | Why it matters |
 |---|---|
-| **The model key** | It is a credential with a bill attached. It lives in `~/Ochre/.env` at mode `0600` and never in the repo, a log line, a fixture or a command line |
+| **The model key** | It is a credential with a bill attached. It lives in `~/Cinnabar/.env` at mode `0600` and never in the repo, a log line, a fixture or a command line |
 | **The sitting log** | The artefact this project exists to produce (`RULES.md` rule 2). Losing it is losing the work; forging it is forging the evidence |
 | **Published assets and manifests** | They leave this repo by hand into [Rig](https://github.com/AutumnsGrove/rig). A manifest that lies about provenance is worse than no asset |
 

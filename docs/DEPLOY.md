@@ -31,12 +31,12 @@ The properties that matter, and where they come from:
 
 | Property | Setting | Why |
 |---|---|---|
-| **Image pinned by digest** | `ghcr.io/autumnsgrove/ochre@sha256:…` in `~/Ochre/.env` | `:latest` is a floating tag; a digest is the thing that was scanned and tested |
+| **Image pinned by digest** | `ghcr.io/autumnsgrove/cinnabar@sha256:…` in `~/Cinnabar/.env` | `:latest` is a floating tag; a digest is the thing that was scanned and tested |
 | **The box never builds** | no `build:` key in the deployed compose file | a cold build on a small board peaks near the swap ceiling; CI builds, the box pulls |
 | **Restart** | `restart: always` | not `unless-stopped`: a container that has ever been sent a signal counts as manually stopped and would stay down after a reboot |
-| **Health** | the image's own `HEALTHCHECK` runs `ochre doctor --probe` | a distroless image has no shell and no curl, so the binary has to ask itself |
+| **Health** | the image's own `HEALTHCHECK` runs `cinnabar doctor --probe` | a distroless image has no shell and no curl, so the binary has to ask itself |
 | **Not root** | `user: "1000:1000"`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, tmpfs `/tmp` | a root-run update leaves root-owned files that break the next one, and every writable path has to be a mount |
-| **One binary, one subcommand** | `ochre serve --steer` | the same shape as everything else on the box |
+| **One binary, one subcommand** | `cinnabar serve --steer` | the same shape as everything else on the box |
 | **Loopback only** | `127.0.0.1:8898:8080` | see the next section |
 
 Two consequences worth stating plainly, because they are where this differs from a web app:
@@ -66,7 +66,7 @@ in a browser. It arrives at milestone 3; until then the binary is a CLI and ther
 - Refuse a request whose `Host` is not the tailnet name or loopback, and a state-changing request whose `Origin` does
   not match. `/healthz` is exempt, or the tile and the probe cannot reach it.
 
-**As built (K53):** `ochre serve --bind 127.0.0.1:8898 --assets assets --logs data --allow-host <tailnet-name>`.
+**As built (K53):** `cinnabar serve --bind 127.0.0.1:8898 --assets assets --logs data --allow-host <tailnet-name>`.
 Loopback is always allowed; the tailnet name is passed on the command line rather than written into the repo, and a
 request whose `Host` is anything else is refused with 403 (`/healthz` is exempt). The v1 surface is read-only — GET
 routes only, no state-changing request exists yet — so the `Origin` rule waits for the note box or a run trigger.
@@ -82,11 +82,11 @@ The laptop still builds for development (`cargo run`, `make check`), and that bu
 
 ## Secrets
 
-- The model key lives **outside every repo**, in `~/Ochre/.env` with mode `0600`, read by compose as an environment
+- The model key lives **outside every repo**, in `~/Cinnabar/.env` with mode `0600`, read by compose as an environment
   variable.
 - It never appears in the repo, in `.env.example`, in a log line, in a fixture, or in a command line (a command line is
   visible to every process on the box).
-- `ochre doctor` reports present, empty or missing — never a value.
+- `cinnabar doctor` reports present, empty or missing — never a value.
 - **An agent does not place this key.** Autumn does, and the local path is proven before any credit is spent.
 
 ## Storage, which is the real constraint
@@ -105,7 +105,7 @@ Three rules follow:
    `sittings/` and prune it.
 2. **The logs are the artefact and must be backed up from the first run**, not once it is working. An unbacked-up
    artefact is a thing that exists until it doesn't.
-3. **Backups go to Ochre's own bucket**, `ochre-backups`, created before the first real sitting and never a prefix inside
+3. **Backups go to Cinnabar's own bucket**, `cinnabar-backups`, created before the first real sitting and never a prefix inside
    somebody else's. JSONL is mirrored as files; SQLite goes through `VACUUM INTO`, never a copy of a live file. 30 days
    kept, and a restore drilled into an empty directory before this counts as done.
 
@@ -122,11 +122,11 @@ That is what milestone 0 in [`PLAN.md`](PLAN.md) is protecting.
 For whoever does it, once asked:
 
 - [ ] 8898 still free on the host, and the README port map row stops saying "reserved"
-- [ ] `~/Ochre/` with `data/`, `sittings/`, `out/`, `update-signal/`, and a `.env` at mode `0600` holding the pinned
+- [ ] `~/Cinnabar/` with `data/`, `sittings/`, `out/`, `update-signal/`, and a `.env` at mode `0600` holding the pinned
       digest
 - [ ] The key file present, mode `0600`, owned by the right user
 - [ ] `docker compose up -d` serves `/healthz` on loopback with the two fields and a `version` of `r<count>.<sha>`
-- [ ] `ochre doctor` passes on the box and names each check
+- [ ] `cinnabar doctor` passes on the box and names each check
 - [ ] A sitting completes with **no network**, and a replay of its log reproduces the canvas hash
 - [ ] The pain test: kill the container mid-sitting, watch it come back, and confirm the interrupted log is readable and
       says what happened

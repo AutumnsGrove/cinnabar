@@ -1,4 +1,4 @@
-//! The read-only viewer (`ochre serve`, K51): the gallery, an asset page, the sittings index and
+//! The read-only viewer (`cinnabar serve`, K51): the gallery, an asset page, the sittings index and
 //! a log tail, over a real socket on an ephemeral port, with the Host check and no writes.
 
 mod common;
@@ -9,9 +9,9 @@ use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use cinnabar::palette::Palette;
+use cinnabar::web::{Viewer, app};
 use common::{PALETTE, run_script, scratch};
-use ochre::palette::Palette;
-use ochre::web::{Viewer, app};
 
 /// A viewer running on a loopback ephemeral port until this value is dropped.
 struct Serving {
@@ -119,7 +119,7 @@ fn the_gallery_lists_every_asset_with_its_checks_and_a_link_to_sittings() {
 #[test]
 fn healthz_answers_for_any_host_but_everything_else_checks_the_host() {
     let dir = world("viewer-host");
-    let serving = serve(&dir, vec!["ochre.example.ts.net".into()]);
+    let serving = serve(&dir, vec!["cinnabar.example.ts.net".into()]);
 
     let (status, body) = get_text(&serving.addr, "/healthz", "evil.example");
     assert_eq!((status, body.trim()), (200, "ok"), "healthz is exempt");
@@ -135,7 +135,7 @@ fn healthz_answers_for_any_host_but_everything_else_checks_the_host() {
     assert_eq!(status, 200, "loopback is always allowed");
     let (status, _) = get_text(&serving.addr, "/", "127.0.0.1:8898");
     assert_eq!(status, 200);
-    let (status, _) = get_text(&serving.addr, "/", "ochre.example.ts.net");
+    let (status, _) = get_text(&serving.addr, "/", "cinnabar.example.ts.net");
     assert_eq!(status, 200, "--allow-host lets the tailnet name through");
 }
 

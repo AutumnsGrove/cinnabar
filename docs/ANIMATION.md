@@ -3,7 +3,7 @@
 **Status, 2026-12-16: not solved. One attempt has been made.** O3 in
 [`DECISIONS.md`](DECISIONS.md) stays open.
 
-Animation is the first gap between the still assets Ochre can make and what Rig will need: Amanda,
+Animation is the first gap between the still assets Cinnabar can make and what Rig will need: Amanda,
 Seth and the cart will move and change facing, and none of that exists yet in either repo.
 
 ## What was tried
@@ -13,7 +13,7 @@ A **4-frame down-facing walk for Seth**, anchored on the published `seth-02` sti
 - [experiments/seth-walk/](../experiments/seth-walk/) holds `idle.svg` (the anchor, unchanged),
   `walk-1.svg` … `walk-4.svg` and a contact sheet. Read its README for the frame table.
 - Painted by **Haiku 5.5** reading the pixel-craft rules
-  (`.agents/skills/ochre-sprite/references/pixel-craft.md`), in four resumed calls after the first
+  (`.agents/skills/cinnabar-sprite/references/pixel-craft.md`), in four resumed calls after the first
   frame, each a separate edit of the anchor's rect list — no rotation, scaling or tweening.
 - Cycle: contact left → passing → contact right → passing. Legs/feet alternate by 1 px (one foot
   lifted 1 px), body bobs 1 px on the passing frames, arms swing 1 px; everything else stays the
@@ -39,7 +39,7 @@ A **4-frame down-facing walk for Seth**, anchored on the published `seth-02` sti
 
 ## What is still open
 
-1. **Ochre has no animation asset type.** An asset is one PNG plus manifest; there is no sheet,
+1. **Cinnabar has no animation asset type.** An asset is one PNG plus manifest; there is no sheet,
    frame table, direction list, fps, loop flag, or per-frame gate. The frame SVGs here are scratch
    and the experiment is not published or loadable.
 2. **Rig has no sprite or animation loader.** S4 still fakes facing by offsetting a greybox `head`
@@ -62,6 +62,6 @@ python3 tools/sprite_from_svg.py script experiments/seth-walk/walk-1.svg --size 
   --sitting s-seth-walk-f1 --kind actor --ground ground --counterpart amanda-03 \
   --brief-id seth-walk --brief "Seth's down-facing walk cycle, frame 1." \
   --out /tmp/seth-walk-1.json
-./target/debug/ochre run --script /tmp/seth-walk-1.json --palette palettes/dusk-salvage.json \
+./target/debug/cinnabar run --script /tmp/seth-walk-1.json --palette palettes/dusk-salvage.json \
   --log /tmp/seth-walk-1.jsonl --out /tmp/out --assets /tmp/assets
 ```
