@@ -50,12 +50,14 @@ jobs:
           logs="$(mktemp -d)"
           trap 'docker rm -f cinnabar >/dev/null 2>&1 || true; rm -rf "$logs"' EXIT
           # The same shape compose runs on the box: host networking so the loopback bind stays
-          # literal, the checkout's assets and palettes read-only, an empty logs folder.
-          docker run -d --name cinnabar --network host \
+          # literal, the checkout's assets and palettes read-only, an empty logs folder. The user is
+          # compose's CINNABAR_UID/GID — the runner's own ids — because `mktemp -d` makes the logs
+          # folder 0700 and the image's nonroot user could not read it.
+          docker run -d --name cinnabar --network host --user "$(id -u):$(id -g)" \
             -v "$PWD/assets:/assets:ro" -v "$PWD/palettes:/palettes:ro" -v "$logs:/data:ro" \
             cinnabar:ci serve --bind 127.0.0.1:8898 --assets /assets --logs /data \
             --palette /palettes/dusk-salvage.json
-          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8898/healthz && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:8898/healthz 2>/dev/null && break; sleep 1; done
           # Exactly the two fields, and the stamp the build was given: a version that never reached
           # option_env! looks the same as no image at all.
           test "$(curl -fsS http://127.0.0.1:8898/healthz | tr -d ' \n')" = '{"status":"ok","version":"ci"}'
