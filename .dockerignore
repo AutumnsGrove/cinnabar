@@ -1,0 +1,19 @@
+# The build context carries only what the Dockerfile copies: Cargo.toml, Cargo.lock and src/.
+# Excluded so a stray local file cannot make an image that differs from a CI build.
+.git/
+target/
+data/
+out/
+sittings/
+assets/
+palettes/
+docs/
+tests/
+scripts/
+tools/
+experiments/
+briefs/
+personas/
+*.md
+.env
+.env.*
