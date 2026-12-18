@@ -1,0 +1,56 @@
+# Cinnabar on the potato. Run `docker compose up -d` from this folder: compose resolves the project
+# directory from the compose file, so the mounts of ./assets, ./palettes and ./data are the
+# checkout's own and `docker compose` is the whole invocation. docs/DEPLOY.md is the checklist.
+#
+# Host networking is deliberate, the same shape Sepia and Glimmer run. The container's 127.0.0.1 is
+# the potato's, so the viewer's loopback bind stays literally true, `tailscale serve` and the host's
+# post-boot check reach http://localhost:8898/healthz the way every other app does, and there is no
+# published port for that reason (Docker ignores one under host networking). Never change the bind
+# to 0.0.0.0: DEPLOY.md says loopback only, with `tailscale serve` as the way in.
+#
+# .env is not passed as an env_file. Compose reads it from this folder for interpolation only, which
+# keeps the housekeeping keys (CINNABAR_IMAGE, CINNABAR_UID, CINNABAR_GID, CINNABAR_ALLOW_HOST) out
+# of the container. The command line below is the only configuration the container gets.
+name: cinnabar
+
+services:
+  cinnabar:
+    # Pinned by digest in .env by hand for now, and by the update watcher once it exists (K27).
+    # Never :latest: the image that runs has to be the one that was scanned and tested.
+    image: ${CINNABAR_IMAGE:?CINNABAR_IMAGE is not set; see deploy/cinnabar.env.example}
+    container_name: cinnabar
+    network_mode: host
+    # The distroless nonroot user is 65532; the board's autumn is 1000, and the checkout is hers. The
+    # ids are in .env so the mount and the process agree even if they change.
+    user: "${CINNABAR_UID:-1000}:${CINNABAR_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    command:
+      - serve
+      - --bind
+      - 127.0.0.1:8898
+      - --assets
+      - /assets
+      - --logs
+      - /data
+      - --palette
+      - /palettes/dusk-salvage.json
+      # The tailnet name `tailscale serve` sends as Host. Every other Host is refused; the name is
+      # in .env, never in the repository (K53).
+      - --allow-host
+      - ${CINNABAR_ALLOW_HOST:?CINNABAR_ALLOW_HOST is not set; the tailnet name tailscale serve sends}
+    volumes:
+      # The asset library the viewer renders. Read-only: assets arrive by git pull, never through
+      # the container (K51).
+      - ./assets:/assets:ro
+      - ./palettes:/palettes:ro
+      # Sitting logs, read-only. The logs are the artefact; when the container starts writing (a
+      # batch, milestone 4) this becomes read-write and the backup job owns copying it off the box.
+      - ./data:/data:ro
+    # restart: always, not unless-stopped: a container that was ever sent a signal would count as
+    # manually stopped and stay down after a reboot (DEPLOY.md).
+    restart: always
