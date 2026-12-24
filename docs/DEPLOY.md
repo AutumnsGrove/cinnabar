@@ -36,6 +36,7 @@ The properties that matter, and where they come from:
 | **Restart** | `restart: always` | not `unless-stopped`: a container that has ever been sent a signal counts as manually stopped and would stay down after a reboot |
 | **Health** | the image's own `HEALTHCHECK` runs `cinnabar doctor --probe` | a distroless image has no shell and no curl, so the binary has to ask itself. Built 2026-12-18: `/healthz` answers `{"status":"ok","version":"r<count>.<sha>"}` and the probe is one GET with a 5 s timeout |
 | **Not root** | `user: "1000:1000"`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges`, tmpfs `/tmp` | a root-run update leaves root-owned files that break the next one, and every writable path has to be a mount |
+| **Memory cap** | `mem_limit: 128m`, `memswap_limit: 192m` | house standard 2.17 (issue #4): measured idle baseline 2.5 MiB; a runaway viewer dies instead of taking the 2 GB board down with it |
 | **One binary, one subcommand** | `cinnabar serve` (read-only v1; no `--steer` flag exists yet) | the same shape as everything else on the box |
 | **Loopback only** | `127.0.0.1:8898` with `network_mode: host`, no published port | the Sepia and Glimmer shape: the container's loopback is the potato's, so the bind stays literally true; see the next section |
 
