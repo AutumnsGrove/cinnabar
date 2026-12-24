@@ -27,6 +27,11 @@ services:
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
+    # House standard 2.17 (issue #4): measured idle baseline 2.5 MiB (homelab/docs/cinnabar.md);
+    # 128 MiB leaves headroom for the viewer and the 192 MiB memory+swap ceiling leaves 64 MiB of
+    # swap headroom.
+    mem_limit: 128m
+    memswap_limit: 192m
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m,mode=1777
     command:
